@@ -2095,4 +2095,4 @@ desk again — the boom flexes ~0.1° and recovers).
   held up: the warm-seat patch (rows 6–7, columns 4–5) after leaving is
   empty; extra heat in the edge column while walking off is present.
 
-14282 frames in the round.
+11022 frames in the round.
