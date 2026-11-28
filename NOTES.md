@@ -2074,3 +2074,25 @@ came back when sitting back. Within tolerance; worth knowing.
 
 New tool: `tools/trim_session.py` (fixed-length trim, clock re-zeroed,
 video sync updated). 10,908 frames in the round.
+
+### Redo round 2 (morning) — 2026-11-29
+
+Raining, standard morning lights. The board's USB had come out overnight;
+the head had not moved: **44.6° / 167.1°** at the pose check, and every
+session held 44.55–44.63° / 167.05–167.12° (the 44.63 is hunched over the
+desk again — the boom flexes ~0.1° and recovers).
+
+- Empties (1–4): empty-marked differs from last night's by **7 zones** (the
+  references among themselves: typically 12), so neither the night nor the
+  rain changed the view. Out / turned / away: 15–16 zones, all in the chair
+  area, as moving the chair should. No warm pixels.
+- Seated (5–7), present (8–9): 944–948 frames each, as round 1.
+- Walk-pasts (10–11): 150 and 144 present frames, sensor pre-fill, no
+  corrections in review.
+- Transitions (12): 1,596 frames, 713 present / 595 seated / 288 empty after
+  review — **5 frames corrected**, the last second, where I walked back into
+  view and the first pass had left it empty. Two first-pass conventions
+  held up: the warm-seat patch (rows 6–7, columns 4–5) after leaving is
+  empty; extra heat in the edge column while walking off is present.
+
+14282 frames in the round.
