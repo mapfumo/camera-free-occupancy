@@ -2122,3 +2122,31 @@ sit down) and settled — no warning.
   seated.
 
 11,026 frames in the round. Three rounds done: eve, am, pm.
+
+### Redo round 4 (evening) — 2026-11-29
+
+Standard evening lights, clothing: shirt. Pose check 44.6° / 167.1°; every
+session 44.55–44.62° / 167.06–167.11°.
+
+- Empties (25–28): empty-marked differs from this morning's by **2 zones**,
+  from this afternoon's by 10 — the afternoon's middle-row difference was
+  daylight on the far surfaces. Out / turned / away: 13–20 zones, chair
+  area. No warm pixels.
+- **A shirt nearly hides a standing person from the thermal array**: 0–5
+  hot pixels while standing (≈21 shirtless this afternoon). Seated it still
+  shows 10–15 (head and arms). The ToF carries standing — the case for
+  fusing both sensors, in one round.
+- Walk-pasts: 34 went mostly *behind* the chair, outside the sensor's view
+  (69 present frames, at most 5 near zones; morning 148 / 19). Kept — far
+  passes are real — and 35 was walked through the chair area instead (131
+  present frames, up to 52 near zones: right under the sensor). Session
+  34's webcam started 2 s late (sync offset −2.36 s, usually −0.34); it is
+  measured, and checked against the closest pass. No label corrections.
+- Transitions (36): 1,596 frames, 646 present / 655 seated / 295 empty after review — **9 frames
+  corrected**: the first walk-in 7 frames earlier (the video shows the
+  approach before any sensor response; labelled present from the video),
+  and two sit-downs a frame longer seated. Round 3's conventions held
+  (seated until the near zones recover after the stand-up dip).
+
+11025 frames in the round. Four rounds done: 2026-11-28 eve, 2026-11-29 am /
+pm / eve. Two to go (2026-11-30 am / pm).
