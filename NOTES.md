@@ -2077,7 +2077,7 @@ video sync updated). 10,908 frames in the round.
 
 ### Redo round 2 (morning) — 2026-11-29
 
-Raining, standard morning lights. The board's USB had come out overnight;
+Raining, standard morning lights, clothing: shirt. The board's USB had come out overnight;
 the head had not moved: **44.6° / 167.1°** at the pose check, and every
 session held 44.55–44.63° / 167.05–167.12° (the 44.63 is hunched over the
 desk again — the boom flexes ~0.1° and recovers).
@@ -2096,3 +2096,29 @@ desk again — the boom flexes ~0.1° and recovers).
   empty; extra heat in the edge column while walking off is present.
 
 11022 frames in the round.
+
+### Redo round 3 (afternoon) — 2026-11-29
+
+Standard afternoon lights, clothing: none (normal at home in a Brisbane
+summer). Pose check 44.6° / 167.2°; every session 44.54–44.63° /
+167.13–167.17°. Session 5 read 44.8° at its start (leaning on the desk to
+sit down) and settled — no warning.
+
+- Empties (13–16): empty-marked differs from this morning's by 11 zones and
+  from last night's by 16 (references: typically 13) — same view; the
+  changes sit in the middle rows, where the afternoon light falls on the far
+  surfaces. Out / turned / away: 11–17 zones, chair area. No warm pixels.
+- **Clothing shows in the thermal channel**: a standing person lights up to
+  ~28 hot pixels against ~21 in a shirt this morning. Useful variety — both
+  are how the room is actually used; the round's clothing is recorded so a
+  held-out round that scores oddly can be checked against it.
+- Walk-pasts (22–23): 106 and 131 present frames; no corrections.
+- Transitions (24): started out of view this time (round 2's began
+  mid-sit-down). 1,592 frames, 675 present / 607 seated / 310 empty after
+  review — **8 frames corrected**: the walk-in starts 3 frames earlier (heat
+  at the edge column first), the first stand-up 4 frames later (still in the
+  seat while the near zones drop), and one leave a frame shorter. Seated
+  while leaning forward (frames 1206–1239: only 7–11 near zones) was kept
+  seated.
+
+11,026 frames in the round. Three rounds done: eve, am, pm.
