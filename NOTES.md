@@ -2142,10 +2142,11 @@ session 44.55–44.62° / 167.06–167.11°.
   present frames, up to 52 near zones: right under the sensor). Session
   34's webcam started 2 s late (sync offset −2.36 s, usually −0.34); it is
   measured, and checked against the closest pass. No label corrections.
-- Transitions (36): 1,596 frames, 646 present / 655 seated / 295 empty after review — **9 frames
-  corrected**: the first walk-in 7 frames earlier (the video shows the
-  approach before any sensor response; labelled present from the video),
-  and two sit-downs a frame longer seated. Round 3's conventions held
+- Transitions (36): 1,596 frames, 639 present / 655 seated / 302 empty after review — **9 frames
+  corrected**: two sit-downs a frame longer seated. (Frames 26–32 were
+  first marked present from the video — walking up, before any sensor
+  response — and reverted: the label is "in the sensor's view", and those
+  frames are identical to the empty room.) Round 3's conventions held
   (seated until the near zones recover after the stand-up dip).
 
 11025 frames in the round. Four rounds done: 2026-11-28 eve, 2026-11-29 am /
