@@ -11,6 +11,15 @@ No flips or shifts as augmentation, for the same reason.
     ml/.venv/bin/python ml/train.py            # leave-one-round-out CV
     ml/.venv/bin/python ml/train.py --final    # train on everything, export ONNX
 
+Since the redo (2026-11-28, dataset.py): --train old|new|all picks the
+training sessions, and --test new holds out only the six new-pose rounds, so
+the three choices are scored on identical held-out data:
+
+    ml/.venv/bin/python ml/train.py --train new --test new --seeds 3
+    ml/.venv/bin/python ml/train.py --train all --test new --seeds 3
+    ml/.venv/bin/python ml/train.py --train old --test new   # old model, new pose
+    ml/.venv/bin/python ml/train.py --train new --final      # export
+
 Training is fixed-recipe (epochs, learning rate, class weights chosen in
 advance) so the held-out round is never used to tune anything.
 """
@@ -83,13 +92,18 @@ def probabilities(net, X):
         return torch.softmax(net(torch.from_numpy(X)), 1).numpy()
 
 
-def cross_validate(d, seed=SEED):
+def cross_validate(d, seed=SEED, train_pose=("old", "new"), test_pose=None):
     pooled = np.zeros((len(CLASSES), len(CLASSES)), int)
-    lines = [f"== CNN, leave-one-round-out, seed {seed}"]
+    lines = [f"== CNN, leave-one-round-out, seed {seed}, train on {'+'.join(train_pose)}"
+             + (f", held out: {test_pose} rounds" if test_pose else "")]
+    allowed = np.isin(d["pose"], train_pose)
     oof = np.full(len(d["y"]), -1)
     oof_p = np.zeros((len(d["y"]), len(CLASSES)), np.float32)
-    for r, tr, te in rounds(d):
+    n_folds = 0
+    for r, tr, te in rounds(d, test_pose):
+        n_folds += 1
         t0 = time.time()
+        tr = tr & allowed
         net = fit(d["X"][tr], d["y"][tr], seed=seed)
         prob = probabilities(net, d["X"][te])
         pred = prob.argmax(1)
@@ -108,10 +122,12 @@ def cross_validate(d, seed=SEED):
         oof[te] = pred
         print(f"  {r}: {np.trace(m)/m.sum():.1%}", flush=True)
     os.makedirs(os.path.join(HERE, "runs"), exist_ok=True)
-    np.save(os.path.join(HERE, "runs", f"cnn_cv_pred_seed{seed}.npy"), oof)
-    np.save(os.path.join(HERE, "runs", f"cnn_cv_prob_seed{seed}.npy"), oof_p)
+    tag = "" if test_pose is None and train_pose == ("old",) else \
+        f"_{'+'.join(train_pose)}_on_{test_pose or '+'.join(train_pose)}"
+    np.save(os.path.join(HERE, "runs", f"cnn_cv_pred{tag}_seed{seed}.npy"), oof)
+    np.save(os.path.join(HERE, "runs", f"cnn_cv_prob{tag}_seed{seed}.npy"), oof_p)
     lines.append("")
-    lines.append(report(pooled, "pooled over the six held-out rounds (rows true, columns predicted):"))
+    lines.append(report(pooled, f"pooled over the {n_folds} held-out rounds (rows true, columns predicted):"))
     return "\n".join(lines), pooled
 
 
@@ -137,9 +153,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--final", action="store_true")
     ap.add_argument("--seeds", type=int, default=1, help="repeat CV with seeds 0..N-1")
+    ap.add_argument("--train", choices=("old", "new", "all"), default="old")
+    ap.add_argument("--test", choices=("old", "new"), help="hold out only rounds of this pose")
     a = ap.parse_args()
     torch.set_num_threads(8)
-    d = load_all()
+    train_pose = ("old", "new") if a.train == "all" else (a.train,)
+    if a.final:
+        d = load_all(a.train)
+    else:
+        d = load_all("all" if (a.test and a.test != a.train) or a.train == "all" else a.train)
     os.makedirs(OUT, exist_ok=True)
     if a.final:
         path, n = export(d)
@@ -147,7 +169,7 @@ def main():
     else:
         texts, stats = [], []
         for seed in range(a.seeds):
-            text, m = cross_validate(d, seed)
+            text, m = cross_validate(d, seed, train_pose, a.test)
             print(text)
             texts.append(text)
             acc = np.trace(m) / m.sum()
@@ -166,6 +188,8 @@ def main():
             texts.append("\n".join(summary))
             print(texts[-1])
         name = "cnn_cv.txt" if a.seeds == 1 else "cnn_cv_seeds.txt"
+        if a.test or a.train != "old":
+            name = name.replace(".txt", f"_{a.train}_on_{a.test or a.train}.txt")
         with open(os.path.join(OUT, name), "w") as f:
             f.write("\n\n".join(texts) + "\n")
 

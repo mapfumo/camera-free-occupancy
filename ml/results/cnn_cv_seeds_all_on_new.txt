@@ -1,0 +1,63 @@
+== CNN, leave-one-round-out, seed 0, train on old+new, held out: new rounds
+  held out 2026-11-28_eve   accuracy  99.6%   balanced  99.5%   (19 s)
+  held out 2026-11-29_am    accuracy  99.1%   balanced  99.0%   (18 s)
+  held out 2026-11-29_eve   accuracy  99.6%   balanced  99.5%   (18 s)
+  held out 2026-11-29_pm    accuracy  99.3%   balanced  99.3%   (18 s)
+  held out 2026-11-30_am    accuracy  99.2%   balanced  99.2%   (18 s)
+  held out 2026-11-30_pm    accuracy  96.1%   balanced  95.6%   (17 s)
+      2026-11-30_17_seated-marked          6.1% wrong of 946
+      2026-11-30_18_seated-marked         10.3% wrong of 948
+      2026-11-30_24_present-marked        14.4% wrong of 1593
+
+pooled over the 6 held-out rounds (rows true, columns predicted):
+              empty    seated   present    recall
+empty         28145         0        98     99.7%
+seated          166     20496       204     98.2%
+present         217        89     16685     98.2%
+precision     98.7%     99.6%     98.2%
+accuracy 98.8%   balanced accuracy 98.7%   frames 66100
+
+== CNN, leave-one-round-out, seed 1, train on old+new, held out: new rounds
+  held out 2026-11-28_eve   accuracy  99.6%   balanced  99.6%   (17 s)
+  held out 2026-11-29_am    accuracy  99.3%   balanced  99.3%   (17 s)
+  held out 2026-11-29_eve   accuracy  99.7%   balanced  99.7%   (18 s)
+  held out 2026-11-29_pm    accuracy  99.5%   balanced  99.4%   (17 s)
+  held out 2026-11-30_am    accuracy  99.3%   balanced  99.3%   (17 s)
+  held out 2026-11-30_pm    accuracy  95.9%   balanced  95.5%   (17 s)
+      2026-11-30_18_seated-marked         15.7% wrong of 948
+      2026-11-30_24_present-marked        13.8% wrong of 1593
+
+pooled over the 6 held-out rounds (rows true, columns predicted):
+              empty    seated   present    recall
+empty         28133         0       110     99.6%
+seated          250     20522        94     98.4%
+present         187        86     16718     98.4%
+precision     98.5%     99.6%     98.8%
+accuracy 98.9%   balanced accuracy 98.8%   frames 66100
+
+== CNN, leave-one-round-out, seed 2, train on old+new, held out: new rounds
+  held out 2026-11-28_eve   accuracy  99.7%   balanced  99.6%   (18 s)
+  held out 2026-11-29_am    accuracy  98.5%   balanced  98.4%   (18 s)
+      2026-11-29_06_seated-marked         10.9% wrong of 948
+  held out 2026-11-29_eve   accuracy  99.7%   balanced  99.6%   (18 s)
+  held out 2026-11-29_pm    accuracy  99.5%   balanced  99.4%   (18 s)
+  held out 2026-11-30_am    accuracy  99.2%   balanced  99.2%   (18 s)
+  held out 2026-11-30_pm    accuracy  96.2%   balanced  95.6%   (20 s)
+      2026-11-30_18_seated-marked         12.2% wrong of 948
+      2026-11-30_24_present-marked        16.0% wrong of 1593
+
+pooled over the 6 held-out rounds (rows true, columns predicted):
+              empty    seated   present    recall
+empty         28143         0       100     99.6%
+seated          162     20492       212     98.2%
+present         252        73     16666     98.1%
+precision     98.6%     99.6%     98.2%
+accuracy 98.8%   balanced accuracy 98.6%   frames 66100
+
+== 3 seeds, pooled leave-one-round-out
+seed   accuracy  balanced  present->seated  empty->present
+   0     98.83%    98.69%               89              98
+   1     98.90%    98.79%               86             110
+   2     98.79%    98.65%               73             100
+mean     98.84%    98.71%               83             103
+range  98.79%-98.90% accuracy, 98.65%-98.79% balanced

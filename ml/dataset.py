@@ -20,6 +20,13 @@ version of "held-out data".
     data = load_all()                    # dict of arrays, one row per frame
     for name, train, test in rounds(data):
         ...
+
+**Two datasets since 2026-11-28.** The mount moved, so the sessions split by
+pose: `old` = the original 70 sessions (2026-11-22..24, 50.1 deg / 161.7 deg),
+`new` = the redo (2026-11-28..30, 44.5 deg / 167.3 deg, NOTES "The redo").
+`load_all(which)` picks old / new / all; `rounds(data, test_pose="new")`
+holds out only new rounds, so models trained on different sets are scored
+on the same held-out data. Defaults reproduce the Gate 3 results (old).
 """
 
 import glob
@@ -34,20 +41,28 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 from encode import CLASSES, load_session  # noqa: E402
 
 SESSIONS = os.path.join(ROOT, "sessions")
+REDO_START = "2026-11-28"   # first session in the current mount pose
 
 
-def load_all(sessions_dir=SESSIONS):
-    """All labelled frames. Returns dict:
+def pose_of(name):
+    return "new" if name[:10] >= REDO_START else "old"
+
+
+def load_all(which="old", sessions_dir=SESSIONS):
+    """Labelled frames from the `old`, `new` or `all` sessions. Returns dict:
     X (n,3,8,8) float32, y (n,) int, session (n,) str, round (n,) str,
-    chair (n,) str, frame (n,) int."""
-    Xs, ys, sess, rnd, chair, frames = [], [], [], [], [], []
+    chair (n,) str, frame (n,) int, pose (n,) str."""
+    assert which in ("old", "new", "all")
+    Xs, ys, sess, rnd, chair, frames, pose = [], [], [], [], [], [], []
     for path in sorted(glob.glob(os.path.join(sessions_dir, "*.csv.gz"))):
         if path.endswith(".labels.csv.gz"):
+            continue
+        name = os.path.basename(path)[: -len(".csv.gz")]
+        if which != "all" and pose_of(name) != which:
             continue
         X, y, f = load_session(path)
         if len(y) == 0:
             continue
-        name = os.path.basename(path)[: -len(".csv.gz")]
         date = name[:10]
         # label column is <class>/<chair>/<daypart>; read it from the file
         import csv
@@ -61,6 +76,7 @@ def load_all(sessions_dir=SESSIONS):
         sess += [name] * n
         rnd += [f"{date}_{daypart}"] * n
         chair += [ch] * n
+        pose += [pose_of(name)] * n
         frames.append(f)
     return {
         "X": np.concatenate(Xs),
@@ -69,13 +85,18 @@ def load_all(sessions_dir=SESSIONS):
         "round": np.array(rnd),
         "chair": np.array(chair),
         "frame": np.concatenate(frames),
+        "pose": np.array(pose),
     }
 
 
-def rounds(data):
-    """Leave-one-round-out folds: yields (round_name, train_mask, test_mask)."""
+def rounds(data, test_pose=None):
+    """Leave-one-round-out folds: yields (round_name, train_mask, test_mask).
+    With test_pose, only rounds of that pose are held out; the other pose's
+    rounds are always in training."""
     for r in sorted(set(data["round"])):
         test = data["round"] == r
+        if test_pose and data["pose"][test][0] != test_pose:
+            continue
         yield r, ~test, test
 
 
@@ -103,7 +124,7 @@ def report(m, title=""):
 
 
 if __name__ == "__main__":
-    d = load_all()
+    d = load_all(sys.argv[1] if len(sys.argv) > 1 else "old")
     print(f"{len(d['y'])} frames, {len(set(d['session']))} sessions")
     for r, _, te in rounds(d):
         counts = np.bincount(d["y"][te], minlength=len(CLASSES))

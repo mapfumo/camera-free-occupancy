@@ -2224,3 +2224,38 @@ What varies across rounds, recorded per round: lights (am / pm / eve),
 weather (rain on 11-29 am), clothing (shirt / none), room temperature (24 to
 28.8 °C). Next: retrain on the 72 (and on the 72 + the old 70), score by
 leave-one-round-out, deploy the better model, rerun the Gate 4 exit test.
+
+### Retraining on the redo — 2026-11-30
+
+Same CNN, same fixed recipe (15 epochs, lr 2e-3, class weights), nothing
+tuned on held-out data. `dataset.py` now splits sessions by pose (`old` =
+2026-11-22..24, `new` = from 2026-11-28); `train.py --train old|new|all
+--test new` holds out only the six new rounds, so all three are scored on the
+same 66,100 held-out frames.
+
+| Trained on | Accuracy (pooled LORO, new rounds) | Hot round 6 (11-30 pm) | Rounds 1–5 |
+|---|---:|---:|---:|
+| old 70 only (the deployed recipe) | **76.7%** | 66.0% | 66–86% |
+| new 72 only, 3 seeds | **98.72%** (98.70–98.76) | 94.5–95.2% | 99.1–99.7% |
+| new 72 + old 70, 3 seeds | **98.84%** (98.79–98.90) | 95.9–96.2% | 98.5–99.7% |
+
+- **The old model in the new pose** gets empty right (99.9%) and little else:
+  bent over the keyboard 100% wrong in every round, present recall 36%.
+  That is the failed exit test, measured.
+- **Rounds 1–5 are a solved problem for either new model** (≥ 98.5%). In
+  them a seated person is never called empty.
+- **Round 6 is not.** At ~28.5 °C the thermal contrast is gone and the
+  errors move to the one place that matters: *seated called empty* — 350
+  frames (new only) / 193 (new + old) of 3,482. Through the two-debouncer
+  rule (8/8) that is **2–9 s of false VACANT** in the plain seated session
+  (11-30_17) for 5 of 6 models; no false OCCUPIED anywhere.
+- New + old is better where it counts (round 6: +1 point, seated→empty
+  roughly halved) and equal elsewhere. The old sessions, in the wrong pose,
+  still teach "a person is warm-and-near at the seat"; more data, more
+  variety of temperature.
+
+Caveat on round 6: held out, it is a condition no training round had. The
+deployed model trains on all six new rounds, so it will have seen one hot
+afternoon — which helps, but one afternoon is thin. A hot room is now the
+known weak case: document it, and record more hot-day data if the device is
+to run through a Brisbane summer.
