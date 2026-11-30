@@ -2175,3 +2175,52 @@ overnight again (deliberately); plugging it back in did not move the head: pose 
   which had no response at all).
 
 11019 frames in the round. Five rounds done; one to go (2026-11-30 pm).
+
+### Redo round 6 (afternoon) — 2026-11-30
+
+Standard afternoon lights, clothing: none (chosen to balance the rounds:
+shirt am 11-29, eve 11-29, am 11-30; none pm 11-29, pm 11-30 — so the
+held-out shirtless round always has a shirtless round to train on). Pose
+44.6° / 167.0° (roll has drifted −0.1° over three days); every session
+44.55–44.64° / 166.99–167.03°.
+
+- Empties (13–16): empty-marked differs from all five earlier ones by 8–9
+  zones. Out / turned / away: 10–13 zones, chair area.
+- **A hot room flattens the thermal channel.** The room read 28.5–28.8 °C
+  (yesterday afternoon 24.2–24.8). A seated person's hottest pixel was
+  30.8–31.0 °C: **+2.3 °C over the room against +5.3 yesterday**, so 2–7
+  warm pixels where there were 15–20. A thermopile measures contrast, and a
+  Brisbane afternoon takes most of it away. Not a fault — the condition the
+  device will meet in summer — and the whole round has it, so holding this
+  round out measures exactly how much the model leans on heat.
+- And in this round **seated and standing overlap on the ToF too**: seated
+  leaning slightly forward reads 7–10 near zones, standing 7–9. The video
+  decided those labels.
+- Walk-pasts: 22 (chair marked) — the passes went right beside the chair,
+  which the webcam sees and the sensor does not: 76 present frames, at most
+  3 near zones. 23 (chair away), through the chair area: 163, up to 51.
+  Every round shows the same split; the marked/away pair covers both.
+- Transitions (24): three full cycles, ending out of view. 1,594 frames,
+  704 present / 641 seated / 249 empty after review — 1 frame corrected
+  (523, present: a one-frame gap inside the leave). Frames 17–22 were also
+  marked present from the video and reverted, as with 11-29_36: no zone
+  differs from the empty start by more than the empty frames themselves
+  (4–13), no warm pixel until frame 23.
+
+11,018 frames in the round.
+
+### The redo is recorded — 2026-11-30
+
+Six rounds, **72 sessions, 66,106 frames**, 2026-11-28 eve to 2026-11-30 pm,
+all at 44.5–44.7° / 166.99–167.12°. Every round's empty-marked session is
+within 2–16 zones of every other (old dataset references among themselves:
+typically 12, at most 38). Walk-past and transition labels were drafted from
+the sensor and the video and reviewed frame by frame; the label rule that
+came out of the reviews: **present means in the sensor's view** — the first
+warm edge pixel or near zone, gaps ≤ 5 frames inside a pass bridged, nothing
+labelled from the video alone.
+
+What varies across rounds, recorded per round: lights (am / pm / eve),
+weather (rain on 11-29 am), clothing (shirt / none), room temperature (24 to
+28.8 °C). Next: retrain on the 72 (and on the 72 + the old 70), score by
+leave-one-round-out, deploy the better model, rerun the Gate 4 exit test.
