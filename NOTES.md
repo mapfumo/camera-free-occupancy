@@ -2259,3 +2259,36 @@ deployed model trains on all six new rounds, so it will have seen one hot
 afternoon — which helps, but one afternoon is thin. A hot room is now the
 known weak case: document it, and record more hot-day data if the device is
 to run through a Brisbane summer.
+
+### Gate 4 exit test passes — 2026-11-30
+
+Model v3 (new + old sessions) on the board: ST Edge AI validate 300/300,
+then on the board 283/283 frames the same class as the PC (largest logit
+difference 1.1e-5), 8.2 ms per inference. Pose at start 44.57° / 167.05°.
+Afternoon, ~28.5 °C room, no shirt — the round-6 conditions the model is
+weakest in.
+
+One run, scripted, the display's state from the board log and the moments
+from the webcam (`trials/2026-11-30_exit.*`; video local only):
+
+| Display | From – to | Script | Lag after the real change |
+|---|---|---|---|
+| EMPTY | 0–13 s | empty room | — |
+| PRESENT | 13–21 s | walking in, sitting down | — |
+| SEATED | 21–53 s | sitting | **2.0 s** after in the seat |
+| PRESENT | 53–104 s, **51 s unbroken** | standing, reaching, bent over the keyboard | — |
+| SEATED | 104–137 s | hunched | **1.6 s** (36 raw `present` frames absorbed) |
+| PRESENT → EMPTY | 137–140 s | leaving | — |
+| EMPTY | 140–172 s | empty | — |
+| PRESENT | 172–175 s, 2.2 s | **walk past: never SEATED** | — |
+| EMPTY | 175–192 s | empty | — |
+| SEATED | 194–232 s | walk in and sit | **1.2 s**; 187/187 raw frames seated |
+
+Against the bar fixed before Phase 4 (no false change in steady states,
+every real change within 3 s, walking past never `seated`): **pass.** No
+false empty↔occupied change, every change within 2 s, bent over read
+`present` throughout — the posture that failed both earlier live tests.
+
+The limits stand and are documented: the model knows one viewpoint (a bump
+of a few degrees broke it, hence the redo), and a hot room weakens the
+thermal channel (2–9 s of false vacant in held-out hot data).
