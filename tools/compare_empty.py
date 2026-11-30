@@ -39,6 +39,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VALID = {5, 9}
 DIST_MM = 100
 HOT_C = 1.0
+# The head was re-set on 2026-11-28 (NOTES, "The redo"); empty-marked
+# sessions from this date on are the current pose's references. Older ones
+# are the original pose: pass them with --ref to compare against that.
+CURRENT_POSE_FROM = "2026-11-28"
 
 
 def load(path):
@@ -88,9 +92,11 @@ def zones(zs):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("new")
-    ap.add_argument("--ref", nargs="*", help="reference sessions (default: sessions/*empty-marked*)")
+    ap.add_argument("--ref", nargs="*", help="reference sessions (default: the current pose's "
+                    "sessions/*empty-marked*, from CURRENT_POSE_FROM)")
     a = ap.parse_args()
-    refs = a.ref or sorted(glob.glob(os.path.join(ROOT, "sessions", "*empty-marked*.csv.gz")))
+    refs = a.ref or [p for p in sorted(glob.glob(os.path.join(ROOT, "sessions", "*empty-marked*.csv.gz")))
+                     if os.path.basename(p)[:10] >= CURRENT_POSE_FROM]
     if not refs:
         sys.exit("no reference sessions")
     N = load(a.new)

@@ -97,14 +97,15 @@ change how they sit.
 After mounting, check the head was not moved:
 
 1. `cargo run --release --bin tilt_check` — tilt and roll on the LCD, green
-   within ±1° of the reference pose (`orientation::MOUNT_*`, 45.4° / 167.2°
-   since 2026-11-28).
+   within ±1° of the reference pose (`orientation::MOUNT_*`, 44.5° / 167.3°,
+   the pose of the re-recorded dataset).
 2. `cargo run --release --bin align` — chair on its marks, nobody in view.
    The accelerometer cannot see a turn about the vertical axis; the scene
    can. The big number is how many ToF zones differ from the empty-room
    reference; "shift" is how many zone columns the view is turned. Pan the
-   head until shift is 0 and the number is at its lowest (~16 in the
-   current pose, whose references are at the old one).
+   head until shift is 0 and the number is green (≤ 13). The reference is
+   the six empty-marked sessions of the redo (`tools/align_reference.py`
+   regenerates it); each is within 10 zones of it.
 3. Record ~60 s empty and run `tools/compare_empty.py` on it: zones changed
    against the references' own spread, and any thermal hot spot (the
    backlight, if it is in view). On 2026-11-28: no hot spot.
