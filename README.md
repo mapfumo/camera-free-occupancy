@@ -5,14 +5,14 @@ sensor and an 8×8 thermal array are read by an STM32U585, fused into one
 128-value frame, classified on the device, and published into an existing
 BACnet / InfluxDB / Grafana building-monitoring stack.
 
-> **Status: live inference (Gate 4 of 8).** A small CNN (11,091
+> **Status: Gate 4 of 8 done — live on the device.** A small CNN (11,091
 > parameters) runs on the STM32U585 every frame (8.2 ms, ~49 KiB flash,
-> 5.75 KiB RAM) and matches the PC bit-for-bit in class. In a 10.8-minute
-> live scripted test it made no false empty↔occupied change and caught 12 of
-> 12 real ones. On recording rounds it never trained on it scores ~99%
-> (71 labelled sessions, 58,451 frames). The state, confidence and a live
-> ToF heatmap now show on an ILI9341 display on the rig. Gateway
-> integration is next. See [Status](#status) for exactly what works.
+> 5.75 KiB RAM), matches the PC in class on every frame, and drives an
+> ILI9341 readout on the rig. The exit test — walk in, sit, stand, bend
+> over, leave, walk past — passed: every change shown within 2 s, no false
+> occupied↔vacant change. On recording rounds it never trained on it scores
+> 98.8% (143 labelled sessions, 124,551 frames). Gateway integration is
+> next. Read [Limitations](#limitations) before trusting it anywhere else.
 
 ![The ILI9341 readout on the pole showing PRESENT, 100% confidence, OCCUPIED, with the live 8×8 ToF heatmap](figures/gate4/readout_present_on_pole.jpg)
 
@@ -63,7 +63,7 @@ VL53L5CX (8×8 ToF)  +  AMG8833 (8×8 thermal)      shared I2C1 bus
   [`LEARNING.md`](LEARNING.md#7-the-c-interop-story).
 - **Inference every 1–2 s, not every frame.** Paired frames arrive at 5 Hz;
   occupancy does not change that fast.
-- **Three classes, set by the geometry.** Looking down at 49.9°, a standing
+- **Three classes, set by the geometry.** Looking down at ~45–50°, a standing
   person's head is out of frame, so standing and walking past look alike:
   `empty`, `seated` (one person in the chair), `present` (in view, not
   seated). The honest claim is workstation occupancy, not room counting.
@@ -83,8 +83,10 @@ VL53L5CX (8×8 ToF)  +  AMG8833 (8×8 thermal)      shared I2C1 bus
 
 Both sensors share I2C1 on PB8 (SCL) / PB9 (SDA) through the board's ARDUINO
 header, mounted side by side on an Arduino-compatible proto shield. The rig hangs from a
-desk-clamped boom at 165 cm, looking down at the seat at 49.9° below
-horizontal (measured by the board's own accelerometer). Both grids are corrected into one world frame in the driver
+desk-clamped boom at 165 cm, looking down at the seat at 44.5° below
+horizontal, 167.3° roll (measured by the board's own accelerometer; the
+original dataset was recorded at 50.1° / 161.7° — see
+[Limitations](#limitations)). Both grids are corrected into one world frame in the driver
 (`firmware/src/orientation.rs`) and registered against each other.
 
 **Wiring warning.** The ARDUINO digital header on this board (`CN13`) runs in
@@ -144,15 +146,22 @@ recording machine, and only the derived per-frame labels are committed.
 
 | Class | Frames | Sessions cover |
 |-------|-------:|----------------|
-| `empty` | 27,381 | Chair on its marks, pushed in, pulled out, turned, gone |
-| `seated` | 16,777 | Upright, leaning back, leaning in |
-| `present` | 13,358 | Standing at the desk, reaching across, walking past |
+| `empty` | 55,624 | Chair on its marks, pushed in, pulled out, turned, gone |
+| `seated` | 37,643 | Upright, hunched, leaning back |
+| `present` | 31,284 | Standing at the desk, reaching across, bent over the keyboard, walking past, sitting down and getting up |
 
-Recorded 2026-11-22 to 24 — each class morning, afternoon and evening on
-two days — one person, one room. Frames within a session are
-near-duplicates, so this is 70 situations rather than 57,000 independent
-samples — split by session, not
-by frame.
+Two recordings of the same desk, one person, one room:
+
+- **2026-11-22 to 24**, 71 sessions, 58,451 frames, mount at 50.1° / 161.7°.
+- **2026-11-28 to 30**, 72 sessions, 66,106 frames, re-recorded at 44.5° /
+  167.3° after the head was knocked out of pose (NOTES, "The redo"): six
+  rounds (morning, afternoon, evening on two days), each with the same 12
+  sessions, including filmed walk-pasts and sit-down / stand-up
+  transitions labelled frame by frame. Lights, weather, clothing and room
+  temperature (24–28.8 °C) are recorded per round.
+
+Frames within a session are near-duplicates, so this is 143 situations, not
+124,551 independent samples — split by session, never by frame.
 
 | Tool | Purpose |
 |------|---------|
@@ -175,30 +184,31 @@ clustered in one corner of the empty sessions — is in
 
 [`ml/`](ml/) trains and scores the classifier. Splits are by *round* — one
 daypart on one day — never by frame, so every score is on a day the model
-never saw (leave-one-round-out, six rounds).
+never saw (leave-one-round-out).
 
-| | accuracy | balanced |
-|---|---:|---:|
-| Logistic regression (baseline) | 98.2% | 97.8% |
-| **CNN**, 11,091 parameters, three seeds | **99.1%** | **99.0–99.1%** |
+Scored on the six rounds of the current pose, holding each out in turn:
 
-Across the 40 empty-room sessions the CNN calls "occupied" on 0–3 of 24,772
-frames; nearly all remaining errors are at the edges of walking passes. On
-the STM32U585 (ST Edge AI Core 4.0, float32): ~49 KiB flash, 5.75 KiB RAM,
-186,787 MACC per inference; the generated C model matches PyTorch.
+| Trained on | accuracy |
+|---|---:|
+| original 71 sessions only (the previous model, now in the wrong pose) | 76.7% |
+| re-recorded 72 only, three seeds | 98.72% |
+| **both, 143 sessions, three seeds — deployed (v3)** | **98.84%** |
 
-The deployed model (2026-11-24) adds one session of standing bent over the
-keyboard, a posture the first model called `seated` on every frame. On the
-live test, which no model trained on, that stretch goes from 0% to 86–99%
-`present`; the price is ~0.5 pt of seated recall on hunched sitting. Scored
-with `ml/live_eval.py`; see NOTES, "Retraining for the bent-over posture".
+No round-held-out model ever calls an empty room occupied after debouncing.
+Five rounds score 98.5–99.7%; the sixth, a 28.5 °C afternoon, 96% — see
+[Limitations](#limitations). (In the original pose, Gate 3: logistic
+regression 98.2%, CNN 99.1%.) On the STM32U585 (ST Edge AI Core 4.0,
+float32): ~49 KiB flash, 5.75 KiB RAM, 186,787 MACC per inference; the
+generated C model matches PyTorch, and on the board 283 of 283 frames give
+the PC's class. Previous models are tagged `phase3-model` and `model-v2`.
 
 ```bash
 python3 -m venv ml/.venv && ml/.venv/bin/pip install torch scikit-learn onnx onnxruntime \
     --extra-index-url https://download.pytorch.org/whl/cpu
 ml/.venv/bin/python ml/baseline.py          # baselines
-ml/.venv/bin/python ml/train.py --seeds 3   # CNN, leave-one-round-out
-ml/.venv/bin/python ml/train.py --final     # train on everything, export ONNX
+ml/.venv/bin/python ml/train.py --train all --test new --seeds 3   # CNN, LORO
+ml/.venv/bin/python ml/train.py --train all --final                # export ONNX
+ml/st_check.sh                                                     # ST Edge AI check
 ```
 
 Details and error analysis: [`NOTES.md`](NOTES.md), "Phase 3 — Model".
@@ -230,7 +240,7 @@ details the phases).
 | 1 | Bring-up — both sensors on one bus, fixed rig | done — `phase1-bringup` |
 | 2 | Dataset — labelled classes, separable by eye as heatmaps | done — `phase2-data` |
 | 3 | Model — confusion matrix on held-out data | done — `phase3-model` |
-| 4 | Live inference + on-device readout | **in progress** — inference, debounce and display working; exit test next |
+| 4 | Live inference + on-device readout | done — `phase4-live` |
 | 5 | Integrated into BACnet / Grafana | |
 | 6 | Same firmware in C/FreeRTOS, measured against this one | |
 | 7 | Validated over a multi-day real-room run | |
@@ -240,8 +250,8 @@ details the phases).
 FFI and ranging live; the AMG8833 driver in safe Rust; both grids in one world
 frame and registered against each other; the rig re-aimed at the desk, where
 both sensors clearly separate a seated person from an empty chair; a paired
-two-sensor stream at 5 Hz; the host-side viewer and CSV recorder; 71
-labelled sessions in which `empty`, `seated` and `present` separate by eye in
+two-sensor stream at 5 Hz; the host-side viewer and CSV recorder; 143
+labelled sessions, in two mount poses, in which `empty`, `seated` and `present` separate by eye in
 every daypart; the model input encoding; the CNN running on the board every
 frame (ST Edge AI C over FFI, 8.2 ms), with two debouncers (occupancy and
 class, 8 frames in a row each) turning frames into a reported state; a
@@ -257,9 +267,42 @@ cannot see (`align`, `tools/compare_empty.py`).
 A ten-minute soak confirmed the ToF's self-heating does not reach the
 thermal image.
 
-**Next:** the Gate 4 exit test — walk in, out and back, reading the result
-off the display — then tag `phase4-live`. The working list is
-[`TODO.md`](TODO.md).
+The Gate 4 exit test (2026-11-30, model v3, a 28.5 °C afternoon): the
+display followed a scripted walk-in, sit, stand, bend over, sit hunched,
+leave, walk past and return; every change within 2 s of the real one,
+bent over `present` for 51 s unbroken, the walk-past never `seated`, no
+false occupied↔vacant change.
+
+**Next:** Gate 5 — MQTT, a BACnet object and a Grafana panel. The working
+list is [`TODO.md`](TODO.md).
+
+## Limitations
+
+Measured, not guessed; the evidence is in [`NOTES.md`](NOTES.md).
+
+- **It knows one viewpoint.** The model learns the room from where the
+  sensor hangs. A knock of a few degrees of roll and yaw turned a reliable
+  `seated` into a confident `present` and failed the first exit test; the
+  previous model scores 76.7% in the new pose against 99% in its own. The
+  rig is a camera boom on a ball head, not a fixed mount. The fix used here
+  was to re-record the dataset in the new pose; a real installation needs a
+  bracket that cannot move, or training data that spans the poses it will
+  meet. `tilt_check`, `align` and `tools/compare_empty.py` detect a moved
+  head; nothing corrects for one.
+- **A hot room weakens the thermal half.** A thermopile sees contrast. At
+  ~24 °C a seated person stands +5 °C above the room; at 28.5 °C, +2 °C,
+  and 15–20 warm pixels become 2–7. Held out, that afternoon scores 96%
+  (98.5–99.7% for the others), and its errors are the costly kind: a seated
+  person called `empty`, 2–9 s of false *vacant* after debouncing. Only one
+  hot afternoon is in the training data.
+- **One person, one desk, one room.** Every session is the same person at
+  the same desk. Two people, other furniture, a different room or another
+  body shape are untested; `seated` / `present` is workstation occupancy,
+  not a people count.
+- **Walking past beside the chair can be invisible.** The sensor looks down
+  at the seat; a pass alongside a chair on its marks often stays outside
+  its view. That is by design for desk occupancy, but it is not a room
+  presence sensor.
 
 ## Documentation
 

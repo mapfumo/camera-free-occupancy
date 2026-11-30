@@ -227,8 +227,11 @@ Ordered by when it matters, not by size.
 - [x] ~~Retrain on new rounds, and on new + old~~ — 2026-11-30: new + old
       98.84% LORO on the new rounds (new only 98.72%, old model 76.7%);
       deployed as v3. NOTES, "Retraining on the redo".
-- [ ] Document the limitation in README: non-rigid mount; model sensitive
-      to a few degrees of pose; a real deployment needs a fixed mount.
+- [x] ~~Document the limitation in README~~ — 2026-11-30: README
+      "Limitations": one viewpoint (non-rigid mount), hot room, one person /
+      desk / room, walk-pasts beside the chair.
+- [x] ~~Regenerate `align/reference.rs` from the new empty sessions~~ —
+      2026-11-30, `tools/align_reference.py`.
 - [ ] Lock the harness plug: hot glue across the shield-end Dupont housings,
       or one 1×8 housing, labelled. Twisted/loose Dupont ends cost two
       bench rounds on 2026-11-28.
