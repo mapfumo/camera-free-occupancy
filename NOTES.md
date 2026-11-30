@@ -2151,3 +2151,28 @@ session 44.55–44.62° / 167.06–167.11°.
 
 11025 frames in the round. Four rounds done: 2026-11-28 eve, 2026-11-29 am /
 pm / eve. Two to go (2026-11-30 am / pm).
+
+### Redo round 5 (morning) — 2026-11-30
+
+Standard morning lights, clothing: shirt. The board's USB had come out
+overnight again (second night running — the cable needs strain relief);
+the head had not moved: pose check 44.6° / 167.1°, every session
+44.56–44.66° / 167.03–167.07°.
+
+- Empties (1–4): empty-marked differs from yesterday morning's by **3
+  zones**, last night's by 5 — three days, two USB reconnections, same view.
+  Out / turned / away: 13–19 zones, chair area. No warm pixels.
+- Walk-pasts: 10 (chair on its marks) went around the chair — 110 present
+  frames but at most 5 near zones; 11 (chair away) went straight through
+  the chair area — **224 present frames, up to 63 of 64 zones**, the
+  closest any session has come. With the chair marked, passes have to skirt
+  it, so the marked/away pair now covers both far and near passes.
+- Transitions (12): 1,596 frames, three cycles, **ends seated** (the third
+  leave fell past the 5½ minutes). After review 691 present / 671 seated /
+  234 empty — **2 frames corrected**: 24–25 to present, bridging the
+  2-frame gap between the first warm edge pixel (frame 23) and the walk-in
+  proper — the same ≤ 5-frame gap rule as the walk-pasts, so it stays
+  consistent with "in the sensor's view" (unlike 11-29_36's frames 26–32,
+  which had no response at all).
+
+11019 frames in the round. Five rounds done; one to go (2026-11-30 pm).
