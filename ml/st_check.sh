@@ -24,7 +24,7 @@ if [[ "${1:-}" == "--all" ]]; then
 import sys; sys.path.insert(0, "ml")
 import numpy as np, onnxruntime as ort
 from dataset import load_all
-d = load_all()
+d = load_all("all")
 X = d["X"]
 sess = ort.InferenceSession("ml/results/occupancy_cnn.onnx")
 # the model takes one frame at a time (batch 1, as on the chip)

@@ -2,7 +2,7 @@
   ******************************************************************************
   * @file    occupancy.h
   * @author  AST Embedded Analytics Research Platform
-  * @date    2026-11-24T16:22:46+1000
+  * @date    2026-11-30T17:33:08+1000
   * @brief   ST.AI Tool Automatic Code Generator for Embedded NN computing
   ******************************************************************************
   * @attention
@@ -24,11 +24,11 @@
 /*****************************************************************************/
 /*  Original model name and signature  */
 #define STAI_OCCUPANCY_ORIGIN_MODEL_NAME         "occupancy_cnn"
-#define STAI_OCCUPANCY_ORIGIN_MODEL_SIGNATURE    "0x2813a33decfa1464d7d4ebbd6ff0b899"
+#define STAI_OCCUPANCY_ORIGIN_MODEL_SIGNATURE    "0xf6d8f9b1d1b299c303e8ed9342ededda"
 
 /*  Generated model name and signature  */
 #define STAI_OCCUPANCY_MODEL_NAME                "occupancy"
-#define STAI_OCCUPANCY_MODEL_SIGNATURE           (0xb39956674855b68a)
+#define STAI_OCCUPANCY_MODEL_SIGNATURE           (0x484118ab97bfb1cc)
 
 
 /*****************************************************************************/

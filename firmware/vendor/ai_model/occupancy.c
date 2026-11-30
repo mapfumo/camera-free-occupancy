@@ -2,7 +2,7 @@
   ******************************************************************************
   * @file    occupancy.c
   * @author  AST Embedded Analytics Research Platform
-  * @date    2026-11-24T16:22:46+1000
+  * @date    2026-11-30T17:33:08+1000
   * @brief   AI Tool Automatic Code Generator for Embedded NN computing
   ******************************************************************************
   * @attention
@@ -25,9 +25,9 @@
 #include "occupancy_data.h"
 #include "stai_events.h"
 
-#include "lite_operators.h"
-
 #include "ai_lite_inspect.h"
+
+#include "lite_operators.h"
 /*****************************************************************************/
 #define STAI_INTERNAL_API_MAJOR               (1)
 #define STAI_INTERNAL_API_MINOR               (0)
@@ -152,8 +152,8 @@
 
 
 /*****************************************************************************/
-#define _STAI_OCCUPANCY_MODEL_SIGNATURE     "0x2813a33decfa1464d7d4ebbd6ff0b899"
-#define _STAI_OCCUPANCY_DATETIME            "2026-11-24T16:22:46+1000"
+#define _STAI_OCCUPANCY_MODEL_SIGNATURE     "0xf6d8f9b1d1b299c303e8ed9342ededda"
+#define _STAI_OCCUPANCY_DATETIME            "2026-11-30T17:33:08+1000"
 #define _STAI_OCCUPANCY_COMPILE_DATETIME    __DATE__ " " __TIME__
 
 #define _STAI_CONTEXT_ALIGNMENT        STAI_OCCUPANCY_CONTEXT_ALIGNMENT

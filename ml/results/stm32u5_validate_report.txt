@@ -1,5 +1,5 @@
 ST Edge AI Core v4.0.1-20581 7ed50de05
-Created date          : 2026-11-24 16:22:31
+Created date          : 2026-11-30 17:32:54
 Parameters            : validate --model ml/results/occupancy_cnn.onnx --target stm32u5 --name occupancy --workspace ml/runs/st/ws --output ml/runs/st/out --mode host --classifier --valinput ml/results/val_inputs.npy --valoutput ml/results/val_outputs.npy
 
 Exec/report summary (validate)
@@ -17,7 +17,7 @@ vinput files       :   /home/tony/dev/6-month-plan/coworkos/ml/results/val_input
 voutput files      :   /home/tony/dev/6-month-plan/coworkos/ml/results/val_outputs.npy      
 model_fmt          :   float                                                                
 model_name         :   occupancy_cnn                                                        
-model_hash         :   0x2813a33decfa1464d7d4ebbd6ff0b899                                   
+model_hash         :   0xf6d8f9b1d1b299c303e8ed9342ededda                                   
 params #           :   11,091 items (43.32 KiB)                                             
 --------------------------------------------------------------------------------------------
 input 1/1          :   'input', f32(1x3x8x8), 768 Bytes, activations                        
@@ -155,8 +155,8 @@ Setting validation data...
  loading file: /home/tony/dev/6-month-plan/coworkos/ml/results/val_inputs.npy
  loading file: /home/tony/dev/6-month-plan/coworkos/ml/results/val_outputs.npy
    samples are reshaped: (300, 3) -> (300, 1, 1, 3)
-   I[1]: (300, 3, 8, 8)/float32, min/max=[-3.375000, 6.000000], mean/std=[0.530150, 0.779158]
-   O[1]: (300, 1, 1, 3)/float32, min/max=[-28.365189, 33.022408], mean/std=[1.968509, 10.530718]
+   I[1]: (300, 3, 8, 8)/float32, min/max=[-3.375000, 6.000000], mean/std=[0.523199, 0.737328]
+   O[1]: (300, 1, 1, 3)/float32, min/max=[-66.257652, 28.258471], mean/std=[-0.884235, 13.351589]
  
 Running the ST.AI c-model (AI RUNNER)...(name=occupancy, mode=HOST)
 
@@ -170,8 +170,8 @@ Running the ST.AI c-model (AI RUNNER)...(name=occupancy, mode=HOST)
   activations         :   5888                                             
   weights             :   44364                                            
   macc                :   186787                                           
-  hash                :   0x2813a33decfa1464d7d4ebbd6ff0b899               
-  compile_datetime    :   Nov 24 2026 16:22:31                             
+  hash                :   0xf6d8f9b1d1b299c303e8ed9342ededda               
+  compile_datetime    :   Nov 30 2026 17:32:53                             
   -------------------------------------------------------------------------
   protocol            :   DLL Driver v2.0 - Direct Python binding          
   tools               :   ST.AI (st-ai api) v4.0.1                         
@@ -186,7 +186,7 @@ Running the ST.AI c-model (AI RUNNER)...(name=occupancy, mode=HOST)
   ST.AI Profiling results v2.0 - "occupancy"
   ------------------------------------------------------------
   nb sample(s)   :   300                                      
-  duration       :   0.102 ms by sample (0.095/0.132/0.006)   
+  duration       :   0.106 ms by sample (0.097/0.167/0.012)   
   macc           :   186787                                   
   ------------------------------------------------------------
   
@@ -194,15 +194,15 @@ Running the ST.AI c-model (AI RUNNER)...(name=occupancy, mode=HOST)
   -----------------------------------------------------------------------------------
   tensor   #     type[shape]:size         min      max     mean      std  name       
   -----------------------------------------------------------------------------------
-  I.0      300   f32[1,3,8,8]:768      -3.375    6.000    0.530    0.779  input_1    
-  O.0      300   f32[1,3]:12          -28.365   33.022    1.969   10.531  output_1   
+  I.0      300   f32[1,3,8,8]:768      -3.375    6.000    0.523    0.737  input_1    
+  O.0      300   f32[1,3]:12          -66.258   28.258   -0.884   13.352  output_1   
   -----------------------------------------------------------------------------------
  
 Saving validation data...
  output directory: /home/tony/dev/6-month-plan/coworkos/ml/runs/st/out
  creating /home/tony/dev/6-month-plan/coworkos/ml/runs/st/out/occupancy_val_io.npz
- m_outputs_1: (300, 3)/float64, min/max=[-28.365189, 33.022408], mean/std=[1.968509, 10.530718], logits
- c_outputs_1: (300, 1, 1, 3)/float32, min/max=[-28.365191, 33.022408], mean/std=[1.968510, 10.530719], logits
+ m_outputs_1: (300, 3)/float64, min/max=[-66.257637, 28.258469], mean/std=[-0.884235, 13.351588], logits
+ c_outputs_1: (300, 1, 1, 3)/float32, min/max=[-66.257637, 28.258469], mean/std=[-0.884235, 13.351588], logits
 
  
 Computing the metrics...
@@ -212,13 +212,13 @@ Computing the metrics...
  notes: - computed against the provided ground truth values
         - 300 samples (3 items per sample)
 
-  acc=100.00% rmse=0.000001709 mae=0.000001240 l2r=0.000000159 mean=0.000000 std=0.000002 snr=135.945892 nse=1.000000 cos=1.000000 
+  acc=100.00% rmse=0.000002751 mae=0.000001658 l2r=0.000000206 mean=-0.000000 std=0.000003 snr=133.741007 nse=1.000000 cos=1.000000 
  
   Confusion matrix (axis=-1) - 3 classes (300 samples)
   -----------------------
-  C0       130   .    .  
-  C1        .   86    .  
-  C2        .    .   84  
+  C0       139   .    .  
+  C1        .   93    .  
+  C2        .    .   68  
 
  Accuracy report #1 for the reference model
  ----------------------------------------------------------------------------------------------------
@@ -227,13 +227,13 @@ Computing the metrics...
         - computed against the provided ground truth values
         - 300 samples (3 items per sample)
 
-  acc=100.00% rmse=0.000001562 mae=0.000001134 l2r=0.000000146 mean=-0.000000 std=0.000002 snr=136.724634 nse=1.000000 cos=1.000000 
+  acc=100.00% rmse=0.000002768 mae=0.000001694 l2r=0.000000207 mean=-0.000000 std=0.000003 snr=133.687449 nse=1.000000 cos=1.000000 
  
   Confusion matrix (axis=-1) - 3 classes (300 samples)
   -----------------------
-  C0       130   .    .  
-  C1        .   86    .  
-  C2        .    .   84  
+  C0       139   .    .  
+  C1        .   93    .  
+  C2        .    .   68  
 
  Cross accuracy report #1 (reference vs C-model)
  ----------------------------------------------------------------------------------------------------
@@ -241,13 +241,13 @@ Computing the metrics...
         - the output of the reference model is used as ground truth/reference value
         - 300 samples (3 items per sample)
 
-  acc=100.00% rmse=0.000001369 mae=0.000000958 l2r=0.000000128 mean=0.000000 std=0.000001 snr=137.873144 nse=1.000000 cos=1.000000 
+  acc=100.00% rmse=0.000001760 mae=0.000001196 l2r=0.000000132 mean=0.000000 std=0.000002 snr=137.620440 nse=1.000000 cos=1.000000 
  
   Confusion matrix (axis=-1) - 3 classes (300 samples)
   -----------------------
-  C0       130   .    .  
-  C1        .   86    .  
-  C2        .    .   84  
+  C0       139   .    .  
+  C1        .   93    .  
+  C2        .    .   68  
 
 
 Number of operations per c-layer
@@ -278,15 +278,15 @@ Complexity report (model)
 ------ --------------------------------------- ------------------------- ------------------------- -------- -------- ------------------ 
 m_id   name                                    c_macc                    c_rom                     c_id     c_dur    l2r (X-CROSS)      
 ------ --------------------------------------- ------------------------- ------------------------- -------- -------- ------------------ 
-7      head_1_weight                           |                  4.4%   ||||||||||||||||  74.2%   [7]        6.1%                      
-9      head_3_weight                           |                  0.1%   |                  0.9%   [9]        1.3%   1.27744727e-07 *   
-1      _features_features_0_Conv_output_0      |||               14.8%   |                  4.0%   [1]       14.1%                      
-2      _features_features_1_Relu_output_0      |                  0.6%   |                  0.0%   [0, 2]     6.1%                      
-3      _features_features_2_Conv_output_0      ||||||||||||||||  79.0%   |||||             20.9%   [3]       63.6%                      
-4      _features_features_3_Relu_output_0      |                  0.5%   |                  0.0%   [4]        3.9%                      
+7      head_1_weight                           |                  4.4%   ||||||||||||||||  74.2%   [7]        5.9%                      
+9      head_3_weight                           |                  0.1%   |                  0.9%   [9]        1.4%   1.31515876e-07 *   
+1      _features_features_0_Conv_output_0      |||               14.8%   |                  4.0%   [1]       14.2%                      
+2      _features_features_1_Relu_output_0      |                  0.6%   |                  0.0%   [0, 2]     6.3%                      
+3      _features_features_2_Conv_output_0      ||||||||||||||||  79.0%   |||||             20.9%   [3]       63.0%                      
+4      _features_features_3_Relu_output_0      |                  0.5%   |                  0.0%   [4]        4.0%                      
 5      _features_features_4_MaxPool_output_0   |                  0.5%   |                  0.0%   [5]        1.7%                      
-6      _head_head_0_Flatten_output_0           |                  0.1%   |                  0.0%   [6]        2.1%                      
-8      _head_head_2_Relu_output_0              |                  0.0%   |                  0.0%   [8]        1.2%                      
+6      _head_head_0_Flatten_output_0           |                  0.1%   |                  0.0%   [6]        2.2%                      
+8      _head_head_2_Relu_output_0              |                  0.0%   |                  0.0%   [8]        1.3%                      
 ------ --------------------------------------- ------------------------- ------------------------- -------- -------- ------------------ 
 macc=186,787 weights=44,364 act=5,888 ram_io=0
 
@@ -294,9 +294,9 @@ Evaluation report (summary)
 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 Output              acc       rmse          mae           l2r           mean        std        snr          nse        cos        tensor                               
 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
-HOST c-model #1     100.00%   0.000001709   0.000001240   0.000000159   0.000000    0.000002   135.945892   1.000000   1.000000   'logits', 300 x f32(1x3), m_id=[9]   
-original model #1   100.00%   0.000001562   0.000001134   0.000000146   -0.000000   0.000002   136.724634   1.000000   1.000000   'logits', 300 x f32(1x3), m_id=[9]   
-X-cross #1          100.00%   0.000001369   0.000000958   0.000000128   0.000000    0.000001   137.873144   1.000000   1.000000   'logits', 300 x f32(1x3), m_id=[9]   
+HOST c-model #1     100.00%   0.000002751   0.000001658   0.000000206   -0.000000   0.000003   133.741007   1.000000   1.000000   'logits', 300 x f32(1x3), m_id=[9]   
+original model #1   100.00%   0.000002768   0.000001694   0.000000207   -0.000000   0.000003   133.687449   1.000000   1.000000   'logits', 300 x f32(1x3), m_id=[9]   
+X-cross #1          100.00%   0.000001760   0.000001196   0.000000132   0.000000    0.000002   137.620440   1.000000   1.000000   'logits', 300 x f32(1x3), m_id=[9]   
 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
  acc  : Accuracy (class, axis=-1)
