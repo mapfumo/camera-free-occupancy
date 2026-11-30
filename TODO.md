@@ -214,16 +214,19 @@ Ordered by when it matters, not by size.
       pose kept is **45.4° / 167.2°** (`orientation::MOUNT_*`), and the
       model was re-checked live in it: stand + bend-over 17.6 s `present`
       without a break, seated / empty steady at p 0.96–0.99.
-- [ ] **Gate 4 exit test**: walk in, out, back, reading the display from the
-      door; then tag `phase4-live`. 2026-11-28: failed after a bump moved
-      the head (a sit read `present` for ~30 s). NOTES, "Exit test fails…".
-- [ ] **Re-record the dataset in the current pose** (`COLLECTION.md`,
+- [x] ~~**Gate 4 exit test**~~ — 2026-11-30: **passed** with model v3, tagged
+      `phase4-live`. Every change within 2 s, bent over 51 s `present`,
+      walk-past never `seated`. (2026-11-28: failed after a bump moved the
+      head.) NOTES, "Gate 4 exit test passes".
+- [x] ~~**Re-record the dataset in the current pose**~~ — done 2026-11-30,
+      72 sessions, 66,106 frames. NOTES, "The redo is recorded". (`COLLECTION.md`,
       "The redo"): move the stand out of the walking path, set and record
       the pose, one empty reference, then six rounds of 12 × ~3 min
       (eve / am / pm × 2 days), starting 2026-11-28 eve. Label sessions
       10–12 per frame from video.
-- [ ] Retrain on new rounds, and on new + old; score on held-out new rounds
-      and `trials/`; deploy the better; rerun the exit test.
+- [x] ~~Retrain on new rounds, and on new + old~~ — 2026-11-30: new + old
+      98.84% LORO on the new rounds (new only 98.72%, old model 76.7%);
+      deployed as v3. NOTES, "Retraining on the redo".
 - [ ] Document the limitation in README: non-rigid mount; model sensitive
       to a few degrees of pose; a real deployment needs a fixed mount.
 - [ ] Lock the harness plug: hot glue across the shield-end Dupont housings,
