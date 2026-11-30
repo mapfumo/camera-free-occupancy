@@ -2077,8 +2077,8 @@ video sync updated). 10,908 frames in the round.
 
 ### Redo round 2 (morning) — 2026-11-29
 
-Raining, standard morning lights, clothing: shirt. The board's USB had come out overnight;
-the head had not moved: **44.6° / 167.1°** at the pose check, and every
+Raining, standard morning lights, clothing: shirt. The board was unplugged
+overnight (deliberately); the head had not moved: **44.6° / 167.1°** at the pose check, and every
 session held 44.55–44.63° / 167.05–167.12° (the 44.63 is hunched over the
 desk again — the boom flexes ~0.1° and recovers).
 
@@ -2154,9 +2154,8 @@ pm / eve. Two to go (2026-11-30 am / pm).
 
 ### Redo round 5 (morning) — 2026-11-30
 
-Standard morning lights, clothing: shirt. The board's USB had come out
-overnight again (second night running — the cable needs strain relief);
-the head had not moved: pose check 44.6° / 167.1°, every session
+Standard morning lights, clothing: shirt. The board was unplugged
+overnight again (deliberately); plugging it back in did not move the head: pose check 44.6° / 167.1°, every session
 44.56–44.66° / 167.03–167.07°.
 
 - Empties (1–4): empty-marked differs from yesterday morning's by **3
