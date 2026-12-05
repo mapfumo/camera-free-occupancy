@@ -263,7 +263,7 @@ gateway and the F446 (port 502 open) on `enp10s0`, 10.10.10.1.
        one JSON line per debounced state report (each change + 1 s heartbeat).
        Added to `fused_stream`, which stays the application for now; the
        `main.rs` port is not a prerequisite.
-2. [ ] **PC script: serial → MQTT**, topic `coworkos/occupancy/desk1`. Same
+2. [x] **PC script: serial → MQTT**, topic `coworkos/occupancy/desk1`. Same
        topic and payload the U585 would publish itself over Wi-Fi, so moving
        hop 1 to Wi-Fi later changes nothing downstream.
 3. [ ] **New F446 firmware** (`gateway/`, copied from `bacnet-gateway`, which

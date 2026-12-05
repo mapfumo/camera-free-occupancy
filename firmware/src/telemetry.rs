@@ -8,7 +8,7 @@
 //! ```
 //!
 //! Today it goes out on USART1, the ST-LINK virtual COM port, and a script
-//! on the PC publishes it to MQTT unchanged (`tools/serial_to_mqtt.py`). If
+//! on the PC publishes it to MQTT unchanged (`bridge/serial_to_mqtt.py`). If
 //! the device ever publishes over its own Wi-Fi, this same line is the MQTT
 //! payload, so nothing downstream has to change.
 //!

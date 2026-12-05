@@ -18,3 +18,6 @@ ml/runs/
 trials/video/
 trials/*.csv
 trials/*.log
+
+# Gate 5 PC-side tools environment
+bridge/.venv/
