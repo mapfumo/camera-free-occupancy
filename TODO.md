@@ -242,6 +242,49 @@ Ordered by when it matters, not by size.
 - [ ] Note: the on-board LPS22HH barometer (I2C2, 0x5d) missed one scan on
       2026-11-28. Unused by this project; check again if it recurs.
 
+## Gate 5 — Gateway and dashboard (thin, planned 2026-12-05)
+
+Done when occupancy shows up in Grafana with sensible timestamps and no
+gaps, and the F446 serves it over Modbus TCP and BACnet/IP. Nothing more.
+
+```
+U585 ──USB serial (Wi-Fi later)──► PC script ──► RAK gateway MQTT (10.10.10.254:1883)
+                                                    │
+                     PC bridge subscribes ◄─────────┘
+                        ├─► own InfluxDB → own Grafana
+                        └─► Modbus TCP writes → F446 + W5500 @ 10.10.10.200 → BACnet/IP
+```
+
+Checked 2026-12-05: the gateway broker takes anonymous publish/subscribe
+(only the gateway's own `system/...` topics on it); the PC reaches the
+gateway and the F446 (port 502 open) on `enp10s0`, 10.10.10.1.
+
+1. [x] **U585 prints an occupancy line** on the ST-LINK virtual COM port:
+       one JSON line per debounced state report (each change + 1 s heartbeat).
+       Added to `fused_stream`, which stays the application for now; the
+       `main.rs` port is not a prerequisite.
+2. [ ] **PC script: serial → MQTT**, topic `coworkos/occupancy/desk1`. Same
+       topic and payload the U585 would publish itself over Wi-Fi, so moving
+       hop 1 to Wi-Fi later changes nothing downstream.
+3. [ ] **New F446 firmware** (`gateway/`, copied from `bacnet-gateway`, which
+       already does W5500 + Modbus TCP + BACnet/IP on an F446RE): writable
+       holding registers for occupancy, the SHT3x kept (room temperature is
+       the known weak case), BACnet BI0 occupied, AI0 state (0/1/2 — the
+       model decides empty / seated / present, it does not count people),
+       AV0 confidence, plus temperature and humidity. The old repos stay
+       untouched.
+4. [ ] **PC bridge:** MQTT → InfluxDB, and MQTT → Modbus writes to the F446.
+5. [ ] **Own Docker stack** (InfluxDB + Grafana, ports clear of wk11's), one
+       dashboard panel: state over time, plus room temperature.
+6. [ ] Update CLAUDE.md's data model (people count → state) once it is real.
+
+Later, not Gate 5: hop 1 over the U585's Wi-Fi (EMW3080, SPI, ST's C
+driver; no Embassy driver known), which also needs a Wi-Fi network that
+reaches 10.10.10.254. Over Wi-Fi, slow the heartbeat (1 s today: kept
+because it is free over USB and shows confidence sagging before the
+debouncer catches it, which Gate 6/7 want to see). The broker accepts
+anyone on the subnet — fine for a lab, one line in the write-up.
+
 ## Before Gate 2 data collection
 
 - [x] ~~Gate 2 exit check.~~ **Passed 2026-11-24.** 70 sessions,

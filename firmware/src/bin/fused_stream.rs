@@ -70,6 +70,14 @@
 //! change repaints the band (~180 ms at 5 MHz), which can delay the next
 //! frame once per change. Slow draws are logged as `display … ms`.
 //!
+//! # The occupancy line
+//!
+//! Every debounced state report (each change, plus the 1 s heartbeat) also
+//! goes out as one JSON line on USART1 at 115200 baud: PA9, the ST-LINK
+//! virtual COM port, so it arrives on the PC as `/dev/ttyACM*` over the same
+//! USB cable. Format and reasoning in `telemetry.rs`. The defmt log is
+//! unchanged.
+//!
 //! Run with:
 //! `cargo run --release --bin fused_stream | python3 ../tools/heatmap_viewer.py`
 
@@ -83,6 +91,7 @@ use embassy_stm32::i2c::{I2c, Master};
 use embassy_stm32::mode::Blocking;
 use embassy_stm32::spi::{self, Spi};
 use embassy_stm32::time::Hertz;
+use embassy_stm32::usart::{self, UartTx};
 use embassy_time::{Duration, Instant, Timer};
 
 use defmt_rtt as _;
@@ -94,6 +103,7 @@ use coworkos_firmware::debounce::Debouncer;
 use coworkos_firmware::encode::{self, INPUTS};
 use coworkos_firmware::ili9341::Ili9341;
 use coworkos_firmware::readout::Readout;
+use coworkos_firmware::telemetry::{self, Report};
 use coworkos_firmware::inference::{self, Model};
 use coworkos_firmware::i2c_recovery;
 use coworkos_firmware::ism330dhcx::{self, Ism330dhcx, MICRO_G_PER_LSB, Tilt};
@@ -114,6 +124,8 @@ const RANGING_HZ: u8 = 5;
 const DISPLAY_SPI_MHZ: u32 = 5;
 /// A display draw longer than this is logged.
 const DISPLAY_SLOW_MS: u64 = 50;
+/// Occupancy line baud rate (USART1, ST-LINK virtual COM port).
+const TELEMETRY_BAUD: u32 = 115_200;
 
 /// AMG8833 probe attempts, each after a bus recovery, before giving up.
 const AMG_ATTEMPTS: u8 = 3;
@@ -138,6 +150,20 @@ async fn main(_spawner: Spawner) {
     cfg.frequency = Hertz::khz(100);
     // Long enough for the ULD's firmware download, which is one big write.
     cfg.timeout = Duration::from_millis(1000);
+
+    // ---- Occupancy line out on the ST-LINK virtual COM port ----
+    // TX only: nothing is ever sent to the device. A failure here costs the
+    // line, not the stream.
+    let mut uart_cfg = usart::Config::default();
+    uart_cfg.baudrate = TELEMETRY_BAUD;
+    let mut telemetry_tx = match UartTx::new_blocking(p.USART1, p.PA9, uart_cfg) {
+        Ok(tx) => Some(tx),
+        Err(e) => {
+            warn!("USART1 init failed, no occupancy line: {}", e);
+            None
+        }
+    };
+    let mut line = [0u8; telemetry::LINE_MAX];
 
     // ---- Display first, so it shows WAIT through the sensor start-up ----
     let mut spi_cfg = spi::Config::default();
@@ -353,14 +379,33 @@ async fn main(_spawner: Spawner) {
                     // The debounced state: on every change, and once a second
                     // as a heartbeat, so a listener never has to guess.
                     since_report += 1;
+                    let mut report = None;
                     if let Some(st) = debounce.update(p.class) {
                         info!("state frame {=u32}: {=str} (changed)", frame, inference::CLASSES[st]);
                         since_report = 0;
+                        report = Some((st, true));
                     } else if since_report >= RANGING_HZ as u32 {
                         if let Some(st) = debounce.state() {
                             info!("state frame {=u32}: {=str}", frame, inference::CLASSES[st]);
+                            report = Some((st, false));
                         }
                         since_report = 0;
+                    }
+                    if let (Some((st, changed)), Some(tx), Some(occupied)) =
+                        (report, telemetry_tx.as_mut(), debounce.occupied())
+                    {
+                        let r = Report {
+                            frame,
+                            uptime_ms: t_ms,
+                            state: st,
+                            occupied,
+                            confidence: pr[st],
+                            changed,
+                        };
+                        // ~11 ms per ~130-byte line at 115200 baud, about once a second.
+                        if let Err(e) = tx.blocking_write(telemetry::format(&r, &mut line)) {
+                            warn!("occupancy line write failed: {}", e);
+                        }
                     }
                     let st = debounce.state();
                     readout.show_state(&mut display, st, debounce.occupied());

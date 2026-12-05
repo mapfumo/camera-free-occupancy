@@ -17,4 +17,5 @@ pub mod inference;
 pub mod ism330dhcx;
 pub mod orientation;
 pub mod readout;
+pub mod telemetry;
 pub mod vl53l5cx;
