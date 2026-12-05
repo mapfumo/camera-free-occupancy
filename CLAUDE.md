@@ -74,7 +74,7 @@ VL53L5CX (8×8 ToF, I2C)  +  AMG8833 (8×8 thermal IR, I2C)
 ```
 
 **Key design decisions:**
-- Inference runs every 1–2 seconds (not every frame) — sufficient for occupancy, saves power
+- Inference runs on **every frame** (5 Hz, 8.2 ms each with ICACHE on, ~4% CPU); the decision rate comes from the debouncers (8 frames in a row, 1.6 s) and the 1 s heartbeat. The original plan said every 1–2 s to save power — not needed on mains, and per-frame keeps the debounce rule simple
 - Both the VL53L5CX C driver and the AI-generated C code are linked via FFI, not rewritten in Rust
 - The U585 has no Ethernet and does not speak BACnet itself: the **BACnet gateway** (Modbus node 2's F446RE, new `gateway/` firmware copied from `bacnet-gateway`'s unified gateway) serves the result, written into it by the PC bridge. Decided 2026-12-05 — it keeps the U585 firmware small for the Gate 6 FreeRTOS comparison
 - The model decides a **state** (empty / seated / present); it does not count people. Anything that says "people count" is from the original plan and is wrong
