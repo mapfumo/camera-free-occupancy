@@ -283,10 +283,21 @@ gateway and the F446 (port 502 open) on `enp10s0`, 10.10.10.1.
        wk9's NOTES); and it has **one** Modbus TCP socket that re-listens
        only on its next 100 ms pass, so the bridge must keep one connection
        open, not connect per write.
-4. [ ] **PC bridge:** MQTT → InfluxDB, and MQTT → Modbus writes to the F446.
-5. [ ] **Own Docker stack** (InfluxDB + Grafana, ports clear of wk11's,
-       which is running: 3000, 8086, and a Mosquitto on 1883), one
-       dashboard panel: state over time, plus room temperature.
+4. [x] **PC bridge:** MQTT → InfluxDB, and MQTT → Modbus writes to the F446.
+       Done 2026-12-05: `bridge/mqtt_bridge.py` (container `coworkos-bridge`,
+       host network). Writes `occupancy_sensor` per message and registers
+       10–12; every 10 s reads the F446 back into `room_sensor` (SHT3x temp /
+       humidity, register 13 data age), so the Modbus path is measured, not
+       assumed. Skips the broker's retained copy at startup (it may be old).
+5. [x] **Own Docker stack** — `stack/docker-compose.yml`, project `coworkos`:
+       InfluxDB on **8087** (org `coworkos`, bucket `occupancy`), Grafana on
+       **3002** (3000 is wk11's, 3001 is Open WebUI), the bridge. Dashboard
+       "CoworkOS — desk occupancy": now / source online / F446 data age /
+       room temperature tiles, state timeline (LCD colours), confidence
+       (per-window minimum), SHT3x temperature + humidity. Every panel query
+       checked against live data 2026-12-05.
+       **Still to do for the Gate 5 checkpoint:** run it long enough to see
+       "sensible timestamps and no gaps" (an hour or more), and look at it.
 6. [ ] Update CLAUDE.md's data model (people count → state) once it is real.
 
 Later, not Gate 5: hop 1 over the U585's Wi-Fi (EMW3080, SPI, ST's C

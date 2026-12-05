@@ -1,0 +1,16 @@
+apiVersion: 1
+
+datasources:
+  - name: CoworkOS InfluxDB
+    type: influxdb
+    uid: coworkos-influxdb
+    access: proxy
+    url: http://influxdb:8086
+    jsonData:
+      version: Flux
+      organization: coworkos
+      defaultBucket: occupancy
+    secureJsonData:
+      token: coworkos-dev-token
+    isDefault: true
+    editable: true

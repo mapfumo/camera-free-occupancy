@@ -1,0 +1,72 @@
+# CoworkOS Gate 5 stack: its own InfluxDB and Grafana, plus the bridge.
+#
+# Standalone: shares nothing with the 4-month-plan "unified" stack, and its
+# ports stay clear of it so both can run (that one uses 3000, 8086, 1883; Open WebUI has 3001).
+#
+#   InfluxDB  http://localhost:8087   admin / coworkos-dev   org coworkos, bucket occupancy
+#   Grafana   http://localhost:3002   admin / coworkos-dev
+#
+# Development credentials only: everything here is reachable from the lab
+# subnet and nothing is authenticated beyond these defaults.
+#
+# Not in here: bridge/serial_to_mqtt.py, which reads the U585 over USB and
+# runs on the host (it goes away if the U585 publishes over Wi-Fi).
+#
+#   docker compose -f stack/docker-compose.yml up -d --build
+
+name: coworkos
+
+services:
+  influxdb:
+    image: influxdb:2
+    container_name: coworkos-influxdb
+    ports:
+      - "8087:8086"
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=admin
+      - DOCKER_INFLUXDB_INIT_PASSWORD=coworkos-dev
+      - DOCKER_INFLUXDB_INIT_ORG=coworkos
+      - DOCKER_INFLUXDB_INIT_BUCKET=occupancy
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=coworkos-dev-token
+    volumes:
+      - influxdb-data:/var/lib/influxdb2
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: coworkos-grafana
+    ports:
+      - "3002:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=coworkos-dev
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - influxdb
+    restart: unless-stopped
+
+  # Host network: it reaches the RAK broker and the F446 on 10.10.10.x, and
+  # InfluxDB on the host port.
+  bridge:
+    build: ../bridge
+    container_name: coworkos-bridge
+    network_mode: host
+    environment:
+      - MQTT_HOST=10.10.10.254
+      - TOPIC=coworkos/occupancy/desk1
+      - INFLUX_URL=http://127.0.0.1:8087
+      - INFLUX_ORG=coworkos
+      - INFLUX_BUCKET=occupancy
+      - INFLUX_TOKEN=coworkos-dev-token
+      - MODBUS_HOST=10.10.10.200
+    depends_on:
+      - influxdb
+    restart: unless-stopped
+
+volumes:
+  influxdb-data:
+  grafana-data:
