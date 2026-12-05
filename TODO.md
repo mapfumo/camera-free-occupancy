@@ -311,7 +311,7 @@ gateway and the F446 (port 502 open) on `enp10s0`, 10.10.10.1.
        unplugged, back to SEATED by itself when replugged.
        **Still to do for the Gate 5 checkpoint:** run it long enough to see
        "sensible timestamps and no gaps" (an hour or more), and look at it.
-6. [ ] Update CLAUDE.md's data model (people count → state) once it is real.
+6. [x] Update CLAUDE.md's data model (people count → state) once it is real. Done 2026-12-05: architecture, data model, Modbus map, BACnet objects.
 
 Later, not Gate 5: hop 1 over the U585's Wi-Fi (EMW3080, SPI, ST's C
 driver; no Embassy driver known), which also needs a Wi-Fi network that

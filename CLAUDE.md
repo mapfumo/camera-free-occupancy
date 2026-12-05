@@ -61,19 +61,23 @@ List available probes: `probe-rs list`
 ```
 VL53L5CX (8×8 ToF, I2C)  +  AMG8833 (8×8 thermal IR, I2C)
         ↓ FFI (C ULD driver)          ↓ Rust I2C driver
-           STM32U585 Embassy firmware
+           STM32U585 Embassy firmware (`fused_stream`)
         ↓ FFI (STM32Cube AI generated C)
-  Edge AI inference (empty / occupied / count)
-        ↓ MQTT / LoRaWAN
-Existing gateway pipeline
-        ↓
-  InfluxDB → Grafana
+  Edge AI inference (empty / seated / present), two debouncers
+        ↓ JSON line on USB serial (ST-LINK VCP; Wi-Fi later, same payload)
+  PC: bridge/serial_to_mqtt.py (systemd user service coworkos-serial-bridge)
+        ↓ MQTT, RAK gateway broker 10.10.10.254, coworkos/occupancy/desk1
+  PC: bridge/mqtt_bridge.py (container coworkos-bridge)
+        ├→ own InfluxDB (:8087) → own Grafana (:3002)   — stack/docker-compose.yml
+        └→ Modbus TCP writes → BACnet gateway (F446RE + W5500, 10.10.10.200, gateway/)
+                                 → Modbus TCP :502 + BACnet/IP :47808
 ```
 
 **Key design decisions:**
 - Inference runs every 1–2 seconds (not every frame) — sufficient for occupancy, saves power
 - Both the VL53L5CX C driver and the AI-generated C code are linked via FFI, not rewritten in Rust
-- Output integrates as a BACnet object (Binary Input for occupied/empty, or Analog Input for count), matching the pattern in `bacnet-gateway`
+- The U585 has no Ethernet and does not speak BACnet itself: the **BACnet gateway** (Modbus node 2's F446RE, new `gateway/` firmware copied from `bacnet-gateway`'s unified gateway) serves the result, written into it by the PC bridge. Decided 2026-12-05 — it keeps the U585 firmware small for the Gate 6 FreeRTOS comparison
+- The model decides a **state** (empty / seated / present); it does not count people. Anything that says "people count" is from the original plan and is wrong
 - Debounce/hysteresis for classification flapping is handled in firmware, not post-processed
 
 ## FFI Pattern
@@ -95,16 +99,46 @@ Use `bindgen` to generate `bindings.rs` from the C headers, and `cc` crate in `b
 
 ## Data Model
 
-New InfluxDB measurement to add to the existing `sensors` bucket:
+Set in Gate 5 (2026-12-05). This project has its **own** InfluxDB and Grafana
+(`stack/docker-compose.yml`), not the 4-month-plan `sensors` bucket.
+
+**Occupancy line** (U585 → USB serial → MQTT payload, unchanged; contract in
+`firmware/src/telemetry.rs` — add fields, never rename):
+
+```json
+{"frame":1234,"uptime_ms":248110,"state":"seated","state_id":1,"occupied":true,"confidence":0.973,"changed":false}
+```
+
+One per debounced state change plus a 1 s heartbeat. MQTT topic
+`coworkos/occupancy/desk1` (retained); `coworkos/occupancy/desk1/status` is
+`online` / `offline` and describes the **device** (offline when the serial
+port vanishes or is silent 5 s), not just the script.
+
+**InfluxDB** — org `coworkos`, bucket `occupancy`, timestamped on arrival at the bridge:
 
 | Measurement | Tags | Fields |
 |------------|------|--------|
-| `occupancy_sensor` | node, protocol=tof, ip | occupancy (0/1), people_count, confidence, uptime |
+| `occupancy_sensor` | node=desk1, protocol=tof | occupied (0/1), state_id (0/1/2), state, confidence (0–1), changed, frame, uptime_ms |
+| `occupancy_link` | node=desk1 | online (0/1) |
+| `room_sensor` | node=bacnet-gw, protocol=modbus, ip | temperature, humidity (SHT3x), status, uptime, occupancy_age_s (65535 = never), occupancy_state_id (read back every 10 s) |
 
-BACnet objects to expose from this device:
-- Binary Input 0: Occupied (true/false)
-- Analog Input 0: People count
-- Analog Value 0: Inference confidence (0.0–1.0)
+**BACnet gateway, Modbus TCP** (holding registers; full map in `gateway/src/modbus.rs`):
+
+| Register | Meaning | Access |
+|---|---|---|
+| 0–1 / 2–3 | Temperature / humidity, f32 (SHT3x) | read |
+| 4 / 5–6 | Status / uptime | read |
+| 10 / 11 / 12 | Occupied (0/1) / state (0–2, 0xFFFF unknown) / confidence ×1000 | read/write (FC06, FC16; all-or-nothing) |
+| 13 | Seconds since the last occupancy write (0xFFFF never) | read |
+
+**BACnet gateway, BACnet/IP** — device 1200 "CoworkOS-Occupancy-01":
+
+- Binary Input 0: Occupied
+- Analog Input 0: Occupancy state (0 empty, 1 seated, 2 present; -1 unknown) — a Multi-state Input would be more correct BACnet; change it if a real BMS reads this
+- Analog Input 1 / 2: Temperature (°C) / Humidity (%RH), SHT3x
+- Analog Value 0: Occupancy confidence (0.0–1.0)
+- Analog Value 1: Uptime (s)
+- Analog Value 2: Occupancy data age (s) — a large value means "no data", not "last state"
 
 ## Related Projects (reuse patterns from these)
 
