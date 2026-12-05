@@ -1,0 +1,28 @@
+# Gate 5 hop 1 as a service: the U585's occupancy line, USB serial -> MQTT.
+#
+# A systemd *user* service, not a container: a container loses a USB serial
+# device when the board is replugged, while serial_to_mqtt.py on the host
+# simply reopens it. With lingering on (loginctl enable-linger) it starts at
+# boot without a login.
+#
+# Install (from the repo root):
+#   systemctl --user link "$PWD/bridge/systemd/coworkos-serial-bridge.service"
+#   systemctl --user enable --now coworkos-serial-bridge
+# Logs:
+#   journalctl --user -u coworkos-serial-bridge -f
+
+[Unit]
+Description=CoworkOS occupancy: U585 serial -> MQTT (RAK gateway)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=%h/dev/6-month-plan/coworkos
+ExecStart=%h/dev/6-month-plan/coworkos/bridge/.venv/bin/python -u bridge/serial_to_mqtt.py
+# The script handles the board or the broker going away by itself; this
+# covers anything that makes it exit.
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

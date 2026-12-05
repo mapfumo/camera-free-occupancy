@@ -26,6 +26,7 @@ Run:
 import argparse
 import json
 import logging
+import signal
 import time
 
 import paho.mqtt.client as mqtt
@@ -90,6 +91,10 @@ def main():
     ap.add_argument("-v", "--verbose", action="store_true", help="log every line, not just changes")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    # systemd stops the service with SIGTERM: take the same clean exit as
+    # Ctrl-C, so "offline" is published at once rather than by the broker's
+    # last will after the keepalive runs out.
+    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt))
 
     client = connect_mqtt(args.broker, args.broker_port, args.topic)
     published = dropped = 0
