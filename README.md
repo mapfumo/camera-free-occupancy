@@ -242,7 +242,7 @@ details the phases).
 | 3 | Model — confusion matrix on held-out data | done — `phase3-model` |
 | 4 | Live inference + on-device readout | done — `phase4-live` |
 | 5 | Integrated into BACnet / Grafana | done — 2026-12-05 |
-| 6 | Same firmware in C/FreeRTOS, measured against this one | |
+| 6 | Same firmware in C/FreeRTOS, measured against this one | in progress — [camera-free-occupancy-freertos](https://github.com/mapfumo/camera-free-occupancy-freertos) |
 | 7 | Validated over a multi-day real-room run | |
 | 8 | Published | |
 
