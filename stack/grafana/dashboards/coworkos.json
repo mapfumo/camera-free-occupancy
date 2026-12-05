@@ -6,7 +6,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 3,
   "refresh": "5s",
   "time": {
     "from": "now-1h",
@@ -471,6 +471,78 @@
         }
       },
       "description": "STM32F446RE + W5500 at 10.10.10.200 (gateway/ firmware), SHT3x sensor on the board."
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "BACnet gateway: data age over time",
+      "description": "Seconds since the bridge last wrote occupancy into the BACnet gateway, read back every 10 s. Per-window maximum, so a short outage is not averaged away at long time ranges. 0 is healthy; a spike is a gap somewhere between the U585 and the gateway (the Source tile says which side). 65535 (never written, after a gateway reboot) is left out.",
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 6
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "coworkos-influxdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "coworkos-influxdb"
+          },
+          "query": "from(bucket: \"occupancy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"room_sensor\" and r._field == \"occupancy_age_s\")\n  |> filter(fn: (r) => r._value < 65535)\n  |> aggregateWindow(every: v.windowPeriod, fn: max, createEmpty: false)\n"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "displayName": "Data age",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 30
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "lineWidth": 1,
+            "fillOpacity": 20,
+            "gradientMode": "scheme",
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
     }
   ]
 }
