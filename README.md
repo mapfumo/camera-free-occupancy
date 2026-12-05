@@ -241,7 +241,7 @@ details the phases).
 | 2 | Dataset — labelled classes, separable by eye as heatmaps | done — `phase2-data` |
 | 3 | Model — confusion matrix on held-out data | done — `phase3-model` |
 | 4 | Live inference + on-device readout | done — `phase4-live` |
-| 5 | Integrated into BACnet / Grafana | |
+| 5 | Integrated into BACnet / Grafana | done — 2026-12-05 |
 | 6 | Same firmware in C/FreeRTOS, measured against this one | |
 | 7 | Validated over a multi-day real-room run | |
 | 8 | Published | |
