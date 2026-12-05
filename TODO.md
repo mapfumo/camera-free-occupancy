@@ -309,8 +309,10 @@ gateway and the F446 (port 502 open) on `enp10s0`, 10.10.10.1.
        shows a state only while online and < 30 s old, else NO DATA; the
        state timeline leaves gaps blank. Re-tested: NO DATA + OFFLINE when
        unplugged, back to SEATED by itself when replugged.
-       **Still to do for the Gate 5 checkpoint:** run it long enough to see
-       "sensible timestamps and no gaps" (an hour or more), and look at it.
+       **Checkpoint passed 2026-12-05:** 12:43-17:22 (4 h 39 min) with no
+       intervention: 16,942 occupancy points, longest gap between points
+       1 s, BACnet gateway data age never above 1 s, no offline events,
+       196 real state changes. **Gate 5 done.**
 6. [x] Update CLAUDE.md's data model (people count → state) once it is real. Done 2026-12-05: architecture, data model, Modbus map, BACnet objects.
 
 Later, not Gate 5: hop 1 over the U585's Wi-Fi (EMW3080, SPI, ST's C
