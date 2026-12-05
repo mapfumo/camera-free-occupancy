@@ -6,7 +6,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 5,
+  "version": 6,
   "refresh": "5s",
   "time": {
     "from": "now-1h",
@@ -110,7 +110,7 @@
             "type": "influxdb",
             "uid": "coworkos-influxdb"
           },
-          "query": "from(bucket: \"occupancy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"occupancy_link\" and r._field == \"online\")\n  |> last()\n"
+          "query": "from(bucket: \"occupancy\")\n  |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"occupancy_link\" and r._field == \"online\")\n  |> last()\n"
         }
       ],
       "fieldConfig": {
@@ -156,7 +156,8 @@
             "lastNotNull"
           ]
         }
-      }
+      },
+      "description": "Whether occupancy lines are arriving from the U585. The status is published only when it changes, so this looks back 30 days for the latest change rather than within the dashboard's time range."
     },
     {
       "id": 3,
