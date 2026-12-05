@@ -6,8 +6,8 @@
 //! ```text
 //!  ┌──────────────────────────────────────────┐
 //!  │                                          │  band, coloured by class
-//!  │              S E A T E D                 │  (labeller colours: blue
-//!  │                                          │   empty, orange seated,
+//!  │              S E A T E D                 │  (labeller colours, dimmed:
+//!  │                                          │   blue empty, orange seated,
 //!  ├────────────────────────┬─────────────────┤   green present)
 //!  │  97%                   │  ▓▓▒▒░░  8×8    │
 //!  │  confidence            │  ▓▓▓▒░░  ToF    │  near = dark
@@ -37,9 +37,12 @@ const fn rgb(r: u8, g: u8, b: u8) -> Rgb565 {
     Rgb565::new(r >> 3, g >> 2, b >> 3)
 }
 
-/// Same colours as the labeller's timeline band, so the two read alike.
-const CLASS_COLOR: [Rgb565; 3] = [rgb(0x2a, 0x78, 0xd6), rgb(0xeb, 0x68, 0x34), rgb(0x1b, 0xaf, 0x7a)];
-const WAITING: Rgb565 = rgb(0x60, 0x60, 0x60);
+/// The labeller's timeline colours (blue 2a78d6, orange eb6834, green
+/// 1baf7a) at about half brightness. At full brightness a phone camera
+/// exposes for the black screen, the band clips to near-white and the white
+/// word on it disappears; dark bands keep the hue and the contrast.
+const CLASS_COLOR: [Rgb565; 3] = [rgb(0x15, 0x3c, 0x6b), rgb(0x76, 0x34, 0x1a), rgb(0x0e, 0x58, 0x3d)];
+const WAITING: Rgb565 = rgb(0x30, 0x30, 0x30);
 const BG: Rgb565 = Rgb565::BLACK;
 const FG: Rgb565 = Rgb565::WHITE;
 const DIM: Rgb565 = rgb(0x90, 0x90, 0x90);
