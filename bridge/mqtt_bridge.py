@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gate 5, hops 2 and 3: occupancy from MQTT into InfluxDB and onto the F446.
+"""Gate 5, hops 2 and 3: occupancy from MQTT into InfluxDB and onto the BACnet gateway.
 
 Subscribes to the occupancy topic on the RAK gateway's broker (published by
 `serial_to_mqtt.py` today, by the U585 itself if it ever gets Wi-Fi) and, for
@@ -7,15 +7,15 @@ every message:
 
 - writes a point to InfluxDB (measurement `occupancy_sensor`);
 - writes occupied / state / confidence into Modbus registers 10-12 of the
-  F446 gateway (`gateway/`, node 2, 10.10.10.200), which serves them over
-  Modbus TCP and BACnet/IP.
+  BACnet gateway (`gateway/` firmware on an STM32F446RE + W5500, node 2,
+  10.10.10.200), which serves them over Modbus TCP and BACnet/IP.
 
-Every POLL_S it also reads the F446 back (registers 0-13): the SHT3x room
-temperature and humidity, and the F446's own "seconds since the last
+Every POLL_S it also reads the BACnet gateway back (registers 0-13): the SHT3x room
+temperature and humidity, and the gateway's own "seconds since the last
 occupancy write". That read-back lands in InfluxDB as `room_sensor`, so the
 dashboard shows the Modbus path working rather than assuming it.
 
-The F446 has a single Modbus TCP socket and re-listens only on its next
+The BACnet gateway has a single Modbus TCP socket and re-listens only on its next
 100 ms pass, so this keeps one connection open and reconnects only when it
 breaks.
 
@@ -50,7 +50,7 @@ INFLUX_TOKEN = os.environ.get("INFLUX_TOKEN", "coworkos-dev-token")
 
 MODBUS_HOST = os.environ.get("MODBUS_HOST", "10.10.10.200")
 MODBUS_PORT = int(os.environ.get("MODBUS_PORT", "502"))
-GATEWAY_NODE = os.environ.get("GATEWAY_NODE", "modbus2")
+GATEWAY_NODE = os.environ.get("GATEWAY_NODE", "bacnet-gw")
 POLL_S = float(os.environ.get("POLL_S", "10"))
 
 log = logging.getLogger("mqtt_bridge")
@@ -118,7 +118,7 @@ class Modbus:
         except OSError:
             pass
         self.sock = None
-        self.next_try = time.monotonic() + 1  # the F446 re-listens within ~100 ms
+        self.next_try = time.monotonic() + 1  # the gateway re-listens within ~100 ms
 
     def _transact(self, pdu):
         """Send one PDU, return the response PDU, or None on any failure."""

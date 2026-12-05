@@ -49,7 +49,7 @@ services:
       - influxdb
     restart: unless-stopped
 
-  # Host network: it reaches the RAK broker and the F446 on 10.10.10.x, and
+  # Host network: it reaches the RAK broker and the BACnet gateway on 10.10.10.x, and
   # InfluxDB on the host port.
   bridge:
     build: ../bridge

@@ -295,10 +295,13 @@ gateway and the F446 (port 502 open) on `enp10s0`, 10.10.10.1.
 5. [x] **Own Docker stack** — `stack/docker-compose.yml`, project `coworkos`:
        InfluxDB on **8087** (org `coworkos`, bucket `occupancy`), Grafana on
        **3002** (3000 is wk11's, 3001 is Open WebUI), the bridge. Dashboard
-       "CoworkOS — desk occupancy": now / source online / F446 data age /
+       "CoworkOS — desk occupancy": now / source online / BACnet gateway data age /
        room temperature tiles, state timeline (LCD colours), confidence
        (per-window minimum), SHT3x temperature + humidity. Every panel query
        checked against live data 2026-12-05.
+       Naming: the F446RE node is called the **BACnet gateway** wherever the
+       role matters (dashboard, InfluxDB tag `node=bacnet-gw`, bridge);
+       "F446" stays where the chip matters (pins, flashing).
        **Still to do for the Gate 5 checkpoint:** run it long enough to see
        "sensible timestamps and no gaps" (an hour or more), and look at it.
 6. [ ] Update CLAUDE.md's data model (people count → state) once it is real.
