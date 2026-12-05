@@ -266,15 +266,26 @@ gateway and the F446 (port 502 open) on `enp10s0`, 10.10.10.1.
 2. [x] **PC script: serial → MQTT**, topic `coworkos/occupancy/desk1`. Same
        topic and payload the U585 would publish itself over Wi-Fi, so moving
        hop 1 to Wi-Fi later changes nothing downstream.
-3. [ ] **New F446 firmware** (`gateway/`, copied from `bacnet-gateway`, which
+3. [x] **New F446 firmware** (`gateway/`, copied from `bacnet-gateway`, which
        already does W5500 + Modbus TCP + BACnet/IP on an F446RE): writable
        holding registers for occupancy, the SHT3x kept (room temperature is
        the known weak case), BACnet BI0 occupied, AI0 state (0/1/2 — the
        model decides empty / seated / present, it does not count people),
        AV0 confidence, plus temperature and humidity. The old repos stay
        untouched.
+       **Done 2026-12-05**, on node 2 (10.10.10.200): registers 0–6 as before
+       (SHT3x etc.), 10 occupied / 11 state / 12 confidence×1000 writable
+       (FC06/FC16, all-or-nothing, range-checked), 13 age in seconds; BACnet
+       device 1200 "CoworkOS-Occupancy-01", BI0 / AI0–2 / AV0–2. Tested from
+       the PC: writes, refusals, read-back, all seven BACnet objects.
+       Two things learned: the board would not flash until erased first
+       (`probe-rs erase … --protocol swd --connect-under-reset`, as in
+       wk9's NOTES); and it has **one** Modbus TCP socket that re-listens
+       only on its next 100 ms pass, so the bridge must keep one connection
+       open, not connect per write.
 4. [ ] **PC bridge:** MQTT → InfluxDB, and MQTT → Modbus writes to the F446.
-5. [ ] **Own Docker stack** (InfluxDB + Grafana, ports clear of wk11's), one
+5. [ ] **Own Docker stack** (InfluxDB + Grafana, ports clear of wk11's,
+       which is running: 3000, 8086, and a Mosquitto on 1883), one
        dashboard panel: state over time, plus room temperature.
 6. [ ] Update CLAUDE.md's data model (people count → state) once it is real.
 
