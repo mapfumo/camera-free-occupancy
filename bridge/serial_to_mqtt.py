@@ -12,8 +12,11 @@ Topics (DESK = coworkos/occupancy/desk1 by default):
 
     DESK          the JSON line, retained, so a new subscriber gets the
                   current state at once instead of waiting for the heartbeat
-    DESK/status   "online" / "offline"; "offline" is also the broker's last
-                  will, so a crashed or unplugged bridge shows up as offline
+    DESK/status   "online" while occupancy lines are arriving; "offline" when
+                  the serial port is gone or silent for SILENT_S, when this
+                  script stops, and (as the broker's last will) when it dies
+                  or loses the network. It describes the *device*, not just
+                  this script: an unplugged U585 is offline.
 
 Both the serial port and the broker are allowed to go away (replugging the
 board, reflashing it, the gateway rebooting): the script waits and
@@ -41,7 +44,29 @@ DEFAULT_TOPIC = "coworkos/occupancy/desk1"
 # Fields every line must have; the contract in telemetry.rs.
 REQUIRED = ("frame", "uptime_ms", "state", "state_id", "occupied", "confidence", "changed")
 
+# readline() timeout: a heartbeat arrives every second, so this long without
+# one means the device has stopped talking.
+SILENT_S = 5
+
 log = logging.getLogger("serial_to_mqtt")
+
+
+class Status:
+    """The DESK/status value, published only when it changes (and again on
+    every MQTT reconnect, since the broker may have published the will)."""
+
+    def __init__(self, topic):
+        self.topic = f"{topic}/status"
+        self.value = "offline"  # nothing heard yet
+        self.client = None
+
+    def set(self, value, why=""):
+        if value == self.value:
+            return
+        self.value = value
+        log.info("device %s%s", value.upper(), f" ({why})" if why else "")
+        if self.client is not None:
+            self.client.publish(self.topic, value, qos=1, retain=True)
 
 
 def parse(raw: bytes):
@@ -59,16 +84,16 @@ def parse(raw: bytes):
     return d
 
 
-def connect_mqtt(broker: str, port: int, topic: str) -> mqtt.Client:
+def connect_mqtt(broker: str, port: int, topic: str, status: Status) -> mqtt.Client:
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="coworkos-serial-bridge")
-    client.will_set(f"{topic}/status", "offline", qos=1, retain=True)
+    client.will_set(status.topic, "offline", qos=1, retain=True)
 
     def on_connect(c, _userdata, _flags, reason, _props):
         if reason.is_failure:
             log.warning("MQTT connect refused: %s", reason)
             return
         log.info("MQTT connected to %s:%d", broker, port)
-        c.publish(f"{topic}/status", "online", qos=1, retain=True)
+        c.publish(status.topic, status.value, qos=1, retain=True)
 
     def on_disconnect(_c, _userdata, _flags, reason, _props):
         log.warning("MQTT disconnected (%s); paho will reconnect", reason)
@@ -96,16 +121,24 @@ def main():
     # last will after the keepalive runs out.
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt))
 
-    client = connect_mqtt(args.broker, args.broker_port, args.topic)
+    status = Status(args.topic)
+    client = connect_mqtt(args.broker, args.broker_port, args.topic, status)
+    status.client = client
     published = dropped = 0
+    missing_since = None  # when the port was last found missing, for quiet logging
     try:
         while True:
             try:
-                ser = serial.Serial(args.port, args.baud, timeout=5)
+                ser = serial.Serial(args.port, args.baud, timeout=SILENT_S)
             except serial.SerialException as e:
-                log.warning("serial port not available (%s); retrying in 2 s", e)
+                status.set("offline", "serial port gone")
+                now = time.monotonic()
+                if missing_since is None or now - missing_since >= 60:
+                    log.warning("serial port not available (%s); retrying every 2 s", e)
+                    missing_since = now
                 time.sleep(2)
                 continue
+            missing_since = None
             log.info("reading %s at %d baud", args.port, args.baud)
             ser.reset_input_buffer()  # stale lines from before we started are not news
             silent = 0
@@ -114,8 +147,9 @@ def main():
                     raw = ser.readline()
                     if not raw:
                         silent += 1
+                        status.set("offline", f"no line for {SILENT_S} s")
                         if silent in (1, 6):  # 5 s, then 30 s
-                            log.warning("no line from the device for %d s", silent * 5)
+                            log.warning("no line from the device for %d s", silent * SILENT_S)
                         continue
                     silent = 0
                     d = parse(raw)
@@ -124,6 +158,7 @@ def main():
                         log.debug("dropped: %r", raw[:80])
                         continue
                     client.publish(args.topic, raw.strip(), qos=1, retain=True)
+                    status.set("online", "lines arriving")
                     published += 1
                     if d["changed"] or args.verbose:
                         log.info(
@@ -137,12 +172,13 @@ def main():
                         log.info("%d lines published, %d dropped; now %s", published, dropped, d["state"])
             except serial.SerialException as e:
                 log.warning("serial port lost (%s); reopening", e)
+                status.set("offline", "serial port lost")
                 ser.close()
                 time.sleep(1)
     except KeyboardInterrupt:
         pass
     finally:
-        client.publish(f"{args.topic}/status", "offline", qos=1, retain=True).wait_for_publish(2)
+        client.publish(status.topic, "offline", qos=1, retain=True).wait_for_publish(2)
         client.loop_stop()
         client.disconnect()
         log.info("stopped: %d lines published, %d dropped", published, dropped)

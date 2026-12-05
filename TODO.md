@@ -302,6 +302,13 @@ gateway and the F446 (port 502 open) on `enp10s0`, 10.10.10.1.
        Naming: the F446RE node is called the **BACnet gateway** wherever the
        role matters (dashboard, InfluxDB tag `node=bacnet-gw`, bridge);
        "F446" stays where the chip matters (pins, flashing).
+       **Unplug test 2026-12-05** found the dashboard showing PRESENT + ONLINE
+       with the U585 unplugged (the status topic described the script, not
+       the board; "Now" showed the last state forever). Fixed: the status
+       goes offline when the serial port vanishes or is silent 5 s; "Now"
+       shows a state only while online and < 30 s old, else NO DATA; the
+       state timeline leaves gaps blank. Re-tested: NO DATA + OFFLINE when
+       unplugged, back to SEATED by itself when replugged.
        **Still to do for the Gate 5 checkpoint:** run it long enough to see
        "sensible timestamps and no gaps" (an hour or more), and look at it.
 6. [ ] Update CLAUDE.md's data model (people count → state) once it is real.

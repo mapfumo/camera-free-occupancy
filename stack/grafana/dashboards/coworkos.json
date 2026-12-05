@@ -6,7 +6,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 3,
+  "version": 5,
   "refresh": "5s",
   "time": {
     "from": "now-1h",
@@ -34,7 +34,7 @@
             "type": "influxdb",
             "uid": "coworkos-influxdb"
           },
-          "query": "from(bucket: \"occupancy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"occupancy_sensor\" and r._field == \"state_id\")\n  |> last()\n"
+          "query": "online = from(bucket: \"occupancy\")\n  |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"occupancy_link\" and r._field == \"online\")\n  |> last()\n  |> findColumn(fn: (key) => true, column: \"_value\")\n\nfrom(bucket: \"occupancy\")\n  |> range(start: -30s)\n  |> filter(fn: (r) => r._measurement == \"occupancy_sensor\" and r._field == \"state_id\")\n  |> last()\n  |> filter(fn: (r) => length(arr: online) > 0 and online[0] == 1)\n"
         }
       ],
       "fieldConfig": {
@@ -72,7 +72,8 @@
                 "value": null
               }
             ]
-          }
+          },
+          "noValue": "NO DATA"
         },
         "overrides": []
       },
@@ -85,7 +86,8 @@
             "lastNotNull"
           ]
         }
-      }
+      },
+      "description": "The debounced state, shown only while the source is ONLINE and a message arrived in the last 30 s (the U585 sends one a second). Otherwise NO DATA: a last known state is never shown as current."
     },
     {
       "id": 2,
@@ -286,7 +288,7 @@
             "type": "influxdb",
             "uid": "coworkos-influxdb"
           },
-          "query": "from(bucket: \"occupancy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"occupancy_sensor\" and r._field == \"state_id\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n"
+          "query": "from(bucket: \"occupancy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"occupancy_sensor\" and r._field == \"state_id\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: true)\n"
         }
       ],
       "fieldConfig": {
@@ -335,7 +337,8 @@
         "legend": {
           "showLegend": false
         }
-      }
+      },
+      "description": "Empty time windows are left blank, so an outage shows as a gap rather than as the last state carried on."
     },
     {
       "id": 6,
