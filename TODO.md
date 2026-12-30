@@ -322,6 +322,78 @@ because it is free over USB and shows confidence sagging before the
 debouncer catches it, which Gate 6/7 want to see). The broker accepts
 anyone on the subnet — fine for a lab, one line in the write-up.
 
+## Gate 7 — Validated (run started 2026-12-31 07:43; board locked to 15 Jan)
+
+Roadmap: a multi-day run with its failures documented, not hidden. Pose at
+the start: 45.2° / 167.5°, empty room 18 zones vs bar 16, accepted (NOTES,
+"Phase 6"). **Do not reflash the U585 or touch the head until 15 Jan.** If
+the head is knocked: write down when, run `tilt_check` + `compare_empty.py`,
+and record it as a failure. Do not quietly realign.
+
+### Every day (2 minutes)
+
+- [ ] Grafana (:3002): gaps in the state timeline, offline events in the
+      source tile, BACnet data age above 1 s.
+- [ ] `journalctl --user -u coworkos-serial-bridge --since today | grep -E 'OFFLINE|WARN'`.
+      An AMG8833 dropout shows up here: every pair is skipped, so no lines.
+- [ ] The presence diary (below) for the day, written while you still
+      remember it.
+
+### Ground truth
+
+- **Presence diary, every day:** arrive / leave / out of the room, to the
+  nearest few minutes (`trials/gate7_diary.md`). Cheap, and enough to score
+  false vacant / false occupied over days against the InfluxDB timeline.
+- **One full day on video** (the C922; the plan says at least one): this is
+  what turns "it said occupied at 14:32" into a documented cause rather
+  than a mystery.
+- **The edge-case sessions below on video**, scored with
+  `tools/score_live.py` (attach with `probe-rs attach`, no reflash, as on
+  2026-12-31).
+
+### Edge cases (scripted, a few minutes each, on video)
+
+- [ ] **Sitting very still for 30+ minutes** (reading). Decision written
+      down first: this is a **presence** classifier, one frame at a time with
+      no motion features, so stillness should not matter. The test checks that.
+- [ ] **Warm seat after leaving:** how long `empty` takes, and whether the
+      thermal ghost holds it at `seated` (known open item since Gate 3).
+- [ ] **Hot afternoon (28 °C or more):** the known weak spot (2–9 s of
+      false vacant held out). Room temperature is already in InfluxDB
+      (`room_sensor`, SHT3x), so hot periods in the long run can be found
+      after the fact.
+- [ ] **At the edge of the view:** standing beside the desk, leaning in
+      from the side.
+- [ ] **Walking past** beside the chair (expected: `present` or nothing,
+      never `seated`).
+- [ ] **Objects:** bag or jacket on the chair, a warm laptop on the desk,
+      a mug of tea.
+- [ ] **Lights off / at night** (ToF and thermal should not care).
+- [ ] **Two people close together**, if a second person is around:
+      expect `seated`/`present`, never a count.
+- Pets: none here; one line in the limitations.
+
+### Failure log (`trials/gate7_failures.md`)
+
+One row per wrong report, short or long:
+
+| When (local) | Duration | Board said | Truth | Kind | Likely cause | Evidence |
+|---|---|---|---|---|---|---|
+| 2027-01-03 14:32 | 40 s | seated | empty | false occupied | warm seat | video 14:31-14:33 |
+
+Kind is one of false vacant, false occupied, wrong class (seated vs
+present), or outage. Every row ends up in README "Limitations" or is
+explained away with evidence.
+
+### Exit
+
+- [ ] Run continuously to at least 7 days; longest gap and outages
+      counted from InfluxDB.
+- [ ] Failure log complete; scores against the diary (false vacant and
+      false occupied minutes per day) and from the scored sessions.
+- [ ] README "Limitations" updated from the log.
+- [ ] Unlock the board for Gate 6 (A4): `fused_stream` back on afterwards.
+
 ## Before Gate 2 data collection
 
 - [x] ~~Gate 2 exit check.~~ **Passed 2026-11-24.** 70 sessions,

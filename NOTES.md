@@ -2292,3 +2292,67 @@ false empty↔occupied change, every change within 2 s, bent over read
 The limits stand and are documented: the model knows one viewpoint (a bump
 of a few degrees broke it, hence the redo), and a hot room weakens the
 thermal channel (2–9 s of false vacant in held-out hot data).
+
+---
+
+## Phase 6 — Real-world validation (Gate 7)
+
+### The head had moved; restored, and the run started — 2026-12-31
+
+After three weeks away, the pose check failed. `fused_stream`'s per-frame
+IMU read **43.4° / 164.6°** against the reference 44.5° / 167.3°, and an
+empty room differed from every reference in **33–39 ToF zones** (bar: the
+references differ among themselves by at most 16). The model still called
+that empty room `empty`, but a validation run in a moved pose measures the
+mount, not the system. It was fine on 6 Dec, so it drifted or was knocked
+in between.
+
+Getting it back took most of an hour, for three reasons:
+
+- **The ball head moves on more than one axis at once.** Every time one
+  angle came right the other went 10–35° off: turning about the boom or the
+  ball's own axis changes tilt and roll together. What worked: tilt first,
+  then roll as a twist about the line the sensors look along.
+- **"Down" is reversed by feel.** The head hangs nearly upside down (roll
+  ~167°), so tipping it the way that feels like down sent tilt from 43° to
+  16°. Aiming the sensor face at the chair seat worked better than the
+  numbers alone.
+- **The rig fell apart along the way**: the U585's USB dropped twice (a hub,
+  not the board: `can't set config #1, error -32`, device number up to 109
+  over the day; plugged straight into the PC it has been stable), the LCD
+  stopped drawing once (a restart fixed it), and the AMG8833 vanished from
+  the bus (below).
+
+**The AMG8833 vanished again, and came back without a fix.** After the
+adjusting: `no AMG8833 at 0x68 or 0x69`, power LED on and bright, ToF still
+at 0x29; still absent with the ToF disconnected, so nothing was holding the
+bus. Same symptom as 2026-11-28 (power LED on, no ACK; the riser's 3V3
+then). The head came down for soldering; on the desk, after continuity
+checks with a multimeter, it answered at 0x69 with nothing resoldered, and
+kept answering after the LCD went back on and the head went back up. So
+something moved and moved back: an intermittent contact in the riser,
+**not fixed**. In the run it would show as the device going offline (every
+pair is skipped, so no JSON lines), which the dashboard and bridge catch.
+
+**Accepted pose:** **45.2° / 167.5°** (0.7° / 0.2° from the reference),
+empty room **18 zones** changed against the closest reference (20–25
+against the rest), bar 16. The changed zones are scattered, not a column
+shift, with a cluster at columns 3–4, rows 3–7, about where the chair is,
+so chair placement explains it about as well as yaw. `align` was not run.
+Two zones over a bar the references reach themselves; accepted, because
+the boom is a camera ball head, not a precision mount, and the multi-day
+run says more about "good enough" than another round of tuning would.
+Recordings: `trials/2026-12-31_empty-check.csv.gz` (before),
+`trials/2026-12-31_empty-check2.csv.gz` (accepted).
+
+**The mount is a stand-in, and always was.** The intended installation is
+on the ceiling, looking down. The boom on a camera ball head was for
+collecting data at a desk; it does not hold a pose to a degree across
+weeks, and nothing here corrects for that. A ceiling mount is a different
+viewpoint anyway: it means new training data, whatever happens to this
+pose.
+
+**Run started 2026-12-31 07:43**, `fused_stream` from flash with no debug
+probe attached (detached and reset, so the run does not depend on a probe
+session), U585 on a direct PC USB port. Plan and failure log: TODO.md,
+"Gate 7".

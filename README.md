@@ -288,7 +288,10 @@ Measured, not guessed; the evidence is in [`NOTES.md`](NOTES.md).
   was to re-record the dataset in the new pose; a real installation needs a
   bracket that cannot move, or training data that spans the poses it will
   meet. `tilt_check`, `align` and `tools/compare_empty.py` detect a moved
-  head; nothing corrects for one.
+  head; nothing corrects for one. The boom was always a stand-in: the
+  intended installation is on the ceiling, which is a different viewpoint
+  and needs its own training data. Gate 7 started at 45.2° / 167.5° after
+  the head had drifted 1–3° in three weeks (NOTES, "Phase 6").
 - **A hot room weakens the thermal half.** A thermopile sees contrast. At
   ~24 °C a seated person stands +5 °C above the room; at 28.5 °C, +2 °C,
   and 15–20 warm pixels become 2–7. Held out, that afternoon scores 96%
