@@ -21,3 +21,7 @@ trials/*.log
 
 # Gate 5 PC-side tools environment
 bridge/.venv/
+
+# Gate 7 raw RTT capture: ~140 MB a day, local only
+trials/gate7/raw/
+trials/gate7/fused_stream.elf

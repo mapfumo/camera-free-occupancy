@@ -322,15 +322,21 @@ because it is free over USB and shows confidence sagging before the
 debouncer catches it, which Gate 6/7 want to see). The broker accepts
 anyone on the subnet — fine for a lab, one line in the write-up.
 
-## Gate 7 — Validated (run started 2026-12-31 07:43; board locked to Mon 4 Jan)
+## Gate 7 — Validated (run started 2026-12-31 07:43; board locked to Wed 6 Jan 08:00)
 
-Accelerated 2026-12-31: about 4 days instead of 7 (normal working days).
+Accelerated 2026-12-31: about 6 days instead of 7 (normal working days),
+ending Wed 6 Jan 08:00. Background collection runs to then as two user
+services, `gate7-capture` (raw RTT frames, hourly gzip in
+`trials/gate7/raw/`, git-ignored) and `gate7-health` (status, changes and
+gaps in `trials/gate7/health.log`; daily `summary.md` at midnight), both
+from `tools/gate7_collect.py`. Do not rebuild-and-flash in between; the
+capture decodes with a frozen copy of the flashed ELF.
 Edge cases done deliberately 31 Dec–1 Jan; one full day of video on 1 Jan.
 The pole comes down after the run is scored.
 
 Roadmap: a multi-day run with its failures documented, not hidden. Pose at
 the start: 45.2° / 167.5°, empty room 18 zones vs bar 16, accepted (NOTES,
-"Phase 6"). **Do not reflash the U585 or touch the head until Mon 4 Jan.** If
+"Phase 6"). **Do not reflash the U585 or touch the head until Wed 6 Jan 08:00.** If
 the head is knocked: write down when, run `tilt_check` + `compare_empty.py`,
 and record it as a failure. Do not quietly realign.
 
@@ -391,7 +397,7 @@ explained away with evidence.
 
 ### Exit
 
-- [ ] Run continuously to Mon 4 Jan (about 4 days); longest gap and outages
+- [ ] Run continuously to Wed 6 Jan 08:00 (about 6 days); longest gap and outages
       counted from InfluxDB.
 - [ ] Failure log complete; scores against the diary (false vacant and
       false occupied minutes per day) and from the scored sessions.
