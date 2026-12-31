@@ -5,4 +5,5 @@ nearest few minutes. Write each day's entries the same day.
 
 | Date | From | To | Where | Notes |
 |---|---|---|---|---|
-| 2026-12-31 | 07:43 | | at the desk | run started (pose 45.2 / 167.5) |
+| 2026-12-31 | 07:43 | 11:12 | at the desk, on and off | run started (pose 45.2 / 167.5); morning of realigning, photos and blog work, with frequent short trips away |
+| 2026-12-31 | 11:12 | | away | out to the markets |
