@@ -10,4 +10,5 @@ nearest few minutes. Write each day's entries the same day.
 | 2026-12-31 | ~14:00 | ~22:00 | at the desk | back from the markets; evening at the desk (approximate, recalled 2 Jan) |
 | 2026-12-31 | ~22:00 | | away | finished for the day |
 | 2027-01-01 | ~08:00 | | at the desk | started the day (approximate, recalled 2 Jan) |
-| 2027-01-01 | 13:17 | | at the desk | restarted the stalled board by hand (see failure log, 1 Jan outage) |
+| 2027-01-01 | 13:17 | ~21:00 | at the desk | restarted the stalled board by hand (see failure log, 1 Jan outage) |
+| 2027-01-01 | ~21:00 | | away | finished for the day (approximate, recalled 2 Jan) |
