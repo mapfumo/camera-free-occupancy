@@ -8,6 +8,8 @@ board:
   capture   `probe-rs attach` to the running fused_stream (no reflash, no
             reset) and keep the full RTT stream (grids, logits, states) in
             hourly gzip files. Reconnects if the probe session drops.
+            Also an external watchdog: 60 s with no inference line while
+            attached -> reset through the probe, logged to resets.log.
   health    MQTT listener: every status change (online/offline), every
             debounced state change, and every gap of more than 5 s between
             occupancy lines, timestamped as they happen. At each local
@@ -85,31 +87,84 @@ def freeze_elf():
     return digest
 
 
+STALL_S = 60          # no inference line for this long while attached = stalled
+BOOT_GRACE_S = 90     # after (re)attaching, allow boot + the ToF firmware download
+RESET_MIN_GAP_S = 600 # never reset more often than this
+RESET_MAX_FAILS = 3   # resets in a row that bring no frames back: stop and leave it
+
+
+def reader(p, q):
+    for line in p.stdout:
+        q.put(line)
+    q.put(None)
+
+
+def reset_board():
+    r = subprocess.run(["probe-rs", "reset", "--chip", "STM32U585AIIx", "--probe", PROBE],
+                       capture_output=True, text=True, timeout=60)
+    return r.returncode, (r.stdout + r.stderr).strip().splitlines()[-1:] or [""]
+
+
 def capture(until):
+    """Keep the RTT stream; and, because fused_stream parks forever on a
+    failed ToF read (stall() after get_ranging_data, found 2027-01-01),
+    act as an external watchdog: if an attached session sees no inference
+    line for STALL_S, detach, reset the board through the probe (the same
+    as pressing RESET; no reflash), and reattach. Every reset is logged to
+    resets.log with the last error line seen, so the run measures how often
+    it happens."""
+    import queue
+    import threading
     os.makedirs(RAW, exist_ok=True)
     digest = freeze_elf()
-    log_line("capture.log", f"start; ELF {digest}; until {stamp(until)}")
+    log_line("capture.log", f"start; ELF {digest}; until {stamp(until)}; watchdog {STALL_S:.0f} s")
     backoff = 10
+    last_reset = 0.0
+    fails_in_row = 0
     while now() < until:
         cmd = ["probe-rs", "attach", "--chip", "STM32U585AIIx", "--probe", PROBE, ELF]
         p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                              text=True, errors="replace", bufsize=1)
+        q = queue.Queue()
+        threading.Thread(target=reader, args=(p, q), daemon=True).start()
         log_line("capture.log", f"probe-rs attach started (pid {p.pid})")
         hour, f, lines = None, None, 0
         started = time.monotonic()
+        last_infer = None
+        last_error = ""
+        stalled = False
         try:
-            for line in p.stdout:
+            while True:
+                try:
+                    line = q.get(timeout=1)
+                except queue.Empty:
+                    line = ""
+                if line is None:
+                    break  # probe-rs exited
                 t = now()
                 if t >= until:
                     break
-                h = t.strftime("%Y-%m-%d_%H")
-                if h != hour:
-                    if f:
-                        f.close()
-                    hour = h
-                    f = gzip.open(os.path.join(RAW, f"{h}.log.gz"), "at")
-                f.write(line)
-                lines += 1
+                if line:
+                    h = t.strftime("%Y-%m-%d_%H")
+                    if h != hour:
+                        if f:
+                            f.close()
+                        hour = h
+                        f = gzip.open(os.path.join(RAW, f"{h}.log.gz"), "at")
+                    f.write(line)
+                    lines += 1
+                    if "infer frame" in line:
+                        last_infer = time.monotonic()
+                        if fails_in_row:
+                            log_line("resets.log", "frames back after reset")
+                            fails_in_row = 0
+                    elif "[ERROR]" in line or "[WARN ]" in line:
+                        last_error = line.strip()[:160]
+                m = time.monotonic()
+                ref = last_infer if last_infer else started + BOOT_GRACE_S - STALL_S
+                if m - ref > STALL_S:
+                    stalled = True
+                    break
         finally:
             if f:
                 f.close()
@@ -120,9 +175,29 @@ def capture(until):
                 except subprocess.TimeoutExpired:
                     p.kill()
         ran = time.monotonic() - started
-        log_line("capture.log", f"probe-rs attach ended (rc {p.returncode}) after {ran:.0f} s, {lines} lines")
+        log_line("capture.log", f"probe-rs attach ended (rc {p.returncode}) after {ran:.0f} s, {lines} lines"
+                 + ("; STALLED" if stalled else ""))
         if now() >= until:
             break
+        if stalled:
+            if fails_in_row >= RESET_MAX_FAILS:
+                if fails_in_row == RESET_MAX_FAILS:
+                    log_line("resets.log", f"{fails_in_row} resets brought no frames back; watchdog giving up, needs a person")
+                    fails_in_row += 1  # log once; frames coming back re-arms it
+                stalled = False
+            else:
+                wait = RESET_MIN_GAP_S - (time.monotonic() - last_reset)
+                if last_reset and wait > 0:
+                    log_line("resets.log", f"stalled again within {RESET_MIN_GAP_S} s; waiting {wait:.0f} s before resetting")
+                    time.sleep(wait)
+                rc, tail = reset_board()
+                last_reset = time.monotonic()
+                fails_in_row += 1
+                log_line("resets.log", f"AUTO-RESET (rc {rc}) after {STALL_S:.0f} s without inference; "
+                         f"last error: {last_error or 'none seen'}; probe-rs: {tail[0]}")
+                time.sleep(2)
+                backoff = 10
+                continue
         # A session that ran a while gets a quick retry; one that died at once backs off.
         backoff = 10 if ran > 300 else min(backoff * 2, 600)
         time.sleep(backoff)

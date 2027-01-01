@@ -331,6 +331,15 @@ services, `gate7-capture` (raw RTT frames, hourly gzip in
 gaps in `trials/gate7/health.log`; daily `summary.md` at midnight), both
 from `tools/gate7_collect.py`. Do not rebuild-and-flash in between; the
 capture decodes with a frozen copy of the flashed ELF.
+From 2027-01-02 00:49 the capture is also an external watchdog: 60 s with
+no inference line while attached → reset through the probe (no reflash),
+logged to `trials/gate7/resets.log`; gives up after 3 resets that bring no
+frames back. Added after the 1 Jan outage (3 h 46 min): one failed
+`get_ranging_data`, and `fused_stream` parks in `stall()` forever.
+- [ ] After the run, in both firmwares (Rust + A4 C): retry a failed
+      ranging read, re-init the ToF if retries fail, hardware watchdog
+      (IWDG) as the last resort. Then the PC-side watchdog retires. Gate 6
+      compares the two implementations of this.
 Edge cases done deliberately 31 Dec–1 Jan; one full day of video on 1 Jan.
 The pole comes down after the run is scored.
 
